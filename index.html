@@ -1,0 +1,2264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title id="pageTitle">MadeByMedStudio — Safe-to-spend budgeting for ADHD brains</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Newsreader:wght@600;700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap');
+
+  :root{
+    /* Light theme — Navy Blue + Maroon, tuned for comfortable reading */
+    --paper:#EAF0F6;
+    --card:#FFF7F7;
+    --ink:#16283F;
+    --ink-soft:#5A6B80;
+    --line:#D7E1EC;
+    --plum:#7A2E3D;
+    --plum-soft:#F1E0E3;
+    --sun:#A8763B;
+    --sun-soft:#F3E7D4;
+    --moss:#3F6E52;
+    --moss-soft:#E1EDE5;
+    --coral:#A8434A;
+    --coral-soft:#F2DFE0;
+    --warn-text:#7A4A12;
+    --safe-text:#2F4F3B;
+    --overlay:rgba(15,25,40,0.4);
+    --btn-ink:#16283F;
+    --radius:18px;
+    --shadow:0 1px 2px rgba(20,32,50,0.06), 0 8px 26px rgba(20,32,50,0.10);
+  }
+  body.dark-mode{
+    /* Dark theme — deep navy + muted maroon, easy on the eyes at night */
+    --paper:#0E1926;
+    --card:#16263B;
+    --ink:#E8EDF4;
+    --ink-soft:#93A5BC;
+    --line:#28405C;
+    --plum:#C4808F;
+    --plum-soft:#33232B;
+    --sun:#D9A868;
+    --sun-soft:#332A1B;
+    --moss:#82BB92;
+    --moss-soft:#1B3226;
+    --coral:#E08A8F;
+    --coral-soft:#3A2224;
+    --warn-text:#E3BE86;
+    --safe-text:#9FDDB3;
+    --overlay:rgba(0,0,0,0.55);
+    --btn-ink:#3E6FA8;
+    --shadow:0 1px 2px rgba(0,0,0,0.3), 0 8px 26px rgba(0,0,0,0.4);
+  }
+  *{ box-sizing:border-box; }
+  body{
+    margin:0; background:var(--paper); color:var(--ink);
+    font-family:'Inter',sans-serif; -webkit-font-smoothing:antialiased;
+    padding-bottom:60px;
+    transition:background .25s ease, color .25s ease;
+  }
+  .display{ font-family:'Newsreader',serif; font-style:italic; }
+  .mono{ font-family:'IBM Plex Mono',monospace; }
+  .wrap{ max-width:1040px; margin:0 auto; padding:0 22px; }
+  button{ font-family:inherit; }
+
+  /* ---------------- Top bar ---------------- */
+  .topbar{
+    display:flex; align-items:center;
+    padding:26px 0 18px; gap:14px; flex-wrap:wrap;
+  }
+  .brand{ display:flex; align-items:baseline; gap:10px; }
+  .brand-name{
+    font-size:20px; font-weight:700; letter-spacing:-0.01em; cursor:text;
+    border-bottom:1.5px dashed transparent;
+  }
+  .brand-name:hover{ border-color:var(--line); }
+  .brand-name:focus{ outline:none; border-color:var(--plum); }
+  .period-pill{
+    font-size:12.5px; color:var(--ink-soft); background:var(--card);
+    border:1px solid var(--line); border-radius:20px; padding:6px 12px;
+  }
+  /* margin-left:auto (rather than justify-content:space-between on .topbar) keeps this
+     block pinned to the top-right corner even when it wraps to its own row on narrow
+     screens or when a translated label changes width — it never drifts left. */
+  .top-actions{ display:flex; gap:6px; align-items:center; margin-left:auto; justify-content:flex-end; flex-wrap:wrap; }
+  .icon-btn{
+    border:1px solid var(--line); background:var(--card); border-radius:9px;
+    padding:6px 9px; font-size:12px; color:var(--ink-soft); cursor:pointer;
+  }
+  .icon-btn:hover{ color:var(--ink); border-color:var(--ink-soft); }
+  .icon-btn.active{ background:var(--plum); color:#fff; border-color:var(--plum); }
+  /* Fixed widths so switching languages never reflows/repositions the topbar controls —
+     each button keeps its own stable slot regardless of translated label length.
+     Kept compact so the full row of 5 fits on one line, right-aligned, at more sizes. */
+  .icon-btn{ white-space:nowrap; overflow:hidden; text-overflow:ellipsis; box-sizing:border-box; }
+  #langSelect{ width:104px; flex:0 0 104px; }
+  #themeToggle{ width:104px; flex:0 0 104px; text-align:center; }
+  #focusToggle{ width:104px; flex:0 0 104px; text-align:center; }
+  #settingsBtn{ width:88px; flex:0 0 88px; text-align:center; }
+  #menuBtn{ width:114px; flex:0 0 114px; text-align:center; }
+  @media (max-width:760px){
+    #themeToggle, #focusToggle, #settingsBtn, #menuBtn, #langSelect{ width:auto; flex:1 1 auto; min-width:104px; }
+  }
+
+  /* ---------------- Hero ---------------- */
+  .hero{
+    background:var(--card); border-radius:24px; box-shadow:var(--shadow);
+    padding:28px; display:grid; grid-template-columns:1.3fr 1fr; gap:24px;
+    transition:background .25s ease, box-shadow .25s ease;
+  }
+  @media (max-width:760px){ .hero{ grid-template-columns:1fr; } }
+
+  .hero-label{ font-size:13px; color:var(--ink-soft); margin-bottom:6px; font-weight:600; letter-spacing:0.02em; text-transform:uppercase; }
+  .hero-amount{ font-family:'Fraunces',serif; font-weight:700; font-size:52px; line-height:1; color:var(--moss); }
+  .hero-amount.tight{ color:var(--sun); }
+  .hero-amount.negative{ color:var(--coral); }
+  .hero-note{ margin-top:8px; font-size:14.5px; color:var(--ink-soft); }
+  .hero-bar-shell{ margin-top:18px; }
+  .hero-bar{ height:10px; background:var(--paper); border-radius:6px; overflow:hidden; }
+  .hero-bar-fill{ height:100%; background:var(--moss); border-radius:6px; transition:width .4s ease; }
+  .hero-bar-fill.tight{ background:var(--sun); }
+  .hero-bar-fill.negative{ background:var(--coral); }
+  .hero-bar-labels{ display:flex; justify-content:space-between; font-size:12.5px; color:var(--ink-soft); margin-top:6px; }
+  .add-expense-btn{
+    margin-top:20px; background:var(--plum); color:#fff; border:none;
+    border-radius:12px; padding:13px 20px; font-weight:700; font-size:15px;
+    cursor:pointer; display:inline-flex; align-items:center; gap:8px;
+  }
+  .add-expense-btn:hover{ filter:brightness(0.95); }
+
+  .hero-stats{ display:flex; flex-direction:column; gap:10px; }
+  .stat-row{
+    display:flex; align-items:center; justify-content:space-between;
+    background:var(--paper); border-radius:12px; padding:12px 14px;
+  }
+  .stat-label{ font-size:13px; color:var(--ink-soft); display:flex; align-items:center; gap:8px; }
+  .stat-value{ font-family:'IBM Plex Mono',monospace; font-weight:600; font-size:15px; }
+  .stat-dot{ width:8px; height:8px; border-radius:50%; }
+
+  /* ---------------- sections ---------------- */
+  .grid-2{ display:grid; grid-template-columns:1.5fr 1fr; gap:20px; margin-top:20px; }
+  .grid-2.reverse-weight{ grid-template-columns:1fr 1.5fr; }
+  @media (max-width:760px){ .grid-2, .grid-2.reverse-weight{ grid-template-columns:1fr; } }
+
+  section.panel{ background:var(--card); border-radius:var(--radius); box-shadow:var(--shadow); padding:20px; transition:background .25s ease, box-shadow .25s ease; }
+  .panel-head{ display:flex; align-items:center; justify-content:space-between; margin-bottom:14px; }
+  .panel-head h2{ font-size:16.5px; margin:0; font-weight:700; }
+  .panel-head .link-btn{ background:none; border:none; color:var(--ink-soft); font-size:12.5px; cursor:pointer; text-decoration:underline; }
+  .panel-head .link-btn:hover{ color:var(--ink); }
+
+  /* categories */
+  .cat-grid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:10px; }
+  .cat-card{ background:var(--paper); border-radius:14px; padding:13px 14px; position:relative; }
+  .cat-top{ display:flex; align-items:center; justify-content:space-between; margin-bottom:8px; }
+  .cat-name{ display:flex; align-items:center; gap:7px; font-weight:600; font-size:14px; }
+  .cat-edit{ background:none; border:none; color:var(--ink-soft); cursor:pointer; font-size:12px; }
+  .cat-edit:hover{ color:var(--ink); }
+  .cat-spent{ font-family:'IBM Plex Mono',monospace; font-weight:600; font-size:16px; }
+  .cat-of{ font-size:11.5px; color:var(--ink-soft); }
+  .cat-bar{ height:6px; background:var(--line); border-radius:4px; overflow:hidden; margin-top:8px; }
+  .cat-bar-fill{ height:100%; border-radius:4px; }
+  .cat-note{ font-size:11.5px; color:var(--ink-soft); margin-top:6px; }
+  .cat-card.brain{ background:var(--plum-soft); border:1px dashed var(--plum); cursor:pointer; }
+  .cat-card.add{ display:flex; align-items:center; justify-content:center; border:1.5px dashed var(--line); background:transparent; cursor:pointer; color:var(--ink-soft); font-weight:600; min-height:74px; }
+  .cat-card.add:hover{ border-color:var(--ink-soft); color:var(--ink); }
+
+  /* bills */
+  .bill-row{ display:flex; align-items:center; gap:10px; padding:10px 0; border-bottom:1px solid var(--line); }
+  .bill-row:last-child{ border-bottom:none; }
+  .bill-check{ width:20px; height:20px; border-radius:6px; border:2px solid var(--line); background:var(--card); cursor:pointer; flex-shrink:0; display:flex; align-items:center; justify-content:center; font-size:12px; color:#fff; }
+  .bill-check.on{ background:var(--moss); border-color:var(--moss); }
+  .bill-name{ flex:1; font-size:13.5px; font-weight:600; }
+  .bill-due{ font-size:11.5px; color:var(--ink-soft); }
+  .bill-amt{ font-family:'IBM Plex Mono',monospace; font-weight:600; font-size:13.5px; }
+  .bill-del{ background:none; border:none; color:var(--ink-soft); cursor:pointer; }
+  .bill-del:hover{ color:var(--coral); }
+  .callout{ background:var(--sun-soft); border-radius:12px; padding:12px 14px; font-size:13px; color:var(--warn-text); margin-bottom:14px; }
+  .callout.safe{ background:var(--plum-soft); color:var(--plum); }
+
+  .empty-note{ color:var(--ink-soft); font-size:13.5px; padding:14px; text-align:center; border:1.5px dashed var(--line); border-radius:12px; }
+
+  footer{ text-align:center; color:var(--ink-soft); font-size:12.5px; margin-top:44px; padding:0 20px; }
+
+  /* ---------------- Modal ---------------- */
+  .modal-backdrop{ position:fixed; inset:0; background:var(--overlay); display:none; align-items:center; justify-content:center; z-index:60; padding:20px; }
+  .modal-backdrop.open{ display:flex; }
+  .modal{ background:var(--card); border-radius:20px; padding:24px; width:100%; max-width:400px; max-height:88vh; overflow-y:auto; box-shadow:var(--shadow); transition:background .25s ease; }
+  .modal h3{ margin:0 0 16px; font-size:18px; font-weight:700; }
+  .modal label{ display:block; font-size:12px; color:var(--ink-soft); margin:12px 0 4px; font-weight:600; }
+  .modal input, .modal select, .modal textarea{ width:100%; border:1px solid var(--line); border-radius:10px; padding:10px 12px; font-size:14px; font-family:'Inter',sans-serif; background:var(--card); color:var(--ink); }
+  .modal-actions{ display:flex; justify-content:space-between; margin-top:20px; gap:10px; }
+  .btn{ border:none; border-radius:10px; padding:10px 16px; font-weight:700; font-size:13.5px; cursor:pointer; }
+  .btn-primary{ background:var(--btn-ink); color:#fff; }
+  .btn-ghost{ background:transparent; color:var(--ink-soft); border:1px dashed var(--line); }
+  .btn-ghost:hover{ color:var(--ink); border-color:var(--ink-soft); }
+  .chip-row{ display:flex; gap:6px; flex-wrap:wrap; margin-top:6px; }
+  .chip{ border:1.5px solid var(--line); background:var(--paper); border-radius:9px; padding:8px 11px; font-size:13px; cursor:pointer; }
+  .chip.selected{ border-color:var(--ink); background:var(--card); font-weight:700; }
+  body.dark-mode #cycleChips .chip{ color:#fff; }
+  .emoji-choice{ width:34px; height:34px; border-radius:9px; border:1.5px solid var(--line); background:var(--paper); font-size:16px; cursor:pointer; }
+  .emoji-choice.selected{ border-color:var(--ink); background:var(--card); }
+  .list-row{ display:flex; align-items:center; justify-content:space-between; padding:9px 0; border-bottom:1px solid var(--line); }
+  .list-row:last-child{ border-bottom:none; }
+  .entry-row{ padding:12px 0; border-bottom:1px solid var(--line); }
+  .entry-row:last-child{ border-bottom:none; }
+  .entry-top{ display:flex; align-items:center; justify-content:space-between; gap:10px; }
+  .entry-date{ font-size:11.5px; color:var(--ink-soft); }
+  .entry-amt{ font-family:'IBM Plex Mono',monospace; font-weight:600; font-size:14.5px; }
+  .entry-note{ font-size:13px; color:var(--ink); margin-top:4px; white-space:pre-wrap; word-break:break-word; line-height:1.4; }
+  .entry-note.empty{ color:var(--ink-soft); font-style:italic; }
+  .entry-actions{ display:flex; gap:8px; margin-top:8px; align-items:center; }
+  .entry-move-select{ font-size:12.5px; border:1px solid var(--line); border-radius:8px; padding:4px 6px; }
+  .list-row-actions{ display:flex; gap:6px; }
+  .mini-btn{ background:none; border:none; color:var(--ink-soft); cursor:pointer; font-size:13px; }
+  .mini-btn:hover{ color:var(--ink); }
+  .backup-textarea{ height:110px; font-family:'IBM Plex Mono',monospace; font-size:11.5px; }
+  .toast{
+    position:fixed; bottom:24px; left:50%; transform:translateX(-50%) translateY(20px);
+    background:var(--btn-ink); color:#fff; padding:12px 20px; border-radius:12px; font-size:14px; font-weight:500;
+    opacity:0; transition:all .25s ease; pointer-events:none; z-index:100;
+  }
+  .toast.show{ opacity:1; transform:translateX(-50%) translateY(0); }
+
+  @media (prefers-reduced-motion: reduce){ *{ transition:none !important; } }
+
+  /* ---------------- Custom date picker ---------------- */
+  .dp-field{ position:relative; }
+  .dp-field input.dp-trigger{ cursor:pointer; padding-right:34px !important; }
+  .dp-field::after{ content:'📅'; position:absolute; right:12px; top:50%; transform:translateY(-50%); font-size:13px; pointer-events:none; opacity:.75; }
+  input.dp-trigger-inline{ cursor:pointer; }
+  .dp-panel{ position:fixed; z-index:200; background:var(--card); border:1px solid var(--line); border-radius:14px; box-shadow:var(--shadow); padding:12px; width:252px; }
+  .dp-header{ display:flex; align-items:center; justify-content:space-between; margin-bottom:8px; font-weight:700; font-size:13.5px; }
+  .dp-month-label{ text-transform:capitalize; }
+  .dp-nav{ display:flex; gap:4px; }
+  .dp-nav-btn{ border:1px solid var(--line); background:var(--paper); border-radius:7px; width:24px; height:24px; cursor:pointer; color:var(--ink); font-size:14px; line-height:1; }
+  .dp-nav-btn:hover{ border-color:var(--ink-soft); }
+  .dp-weekdays{ display:grid; grid-template-columns:repeat(7,1fr); text-align:center; font-size:10.5px; color:var(--ink-soft); font-weight:700; margin-bottom:4px; text-transform:capitalize; }
+  .dp-grid{ display:grid; grid-template-columns:repeat(7,1fr); gap:2px; }
+  .dp-day{ border:none; background:transparent; border-radius:7px; height:28px; font-size:12.5px; cursor:pointer; color:var(--ink); font-family:'Inter',sans-serif; }
+  .dp-day:hover:not(:disabled){ background:var(--paper); }
+  .dp-day.muted{ color:var(--line); cursor:default; }
+  .dp-day.today{ border:1.5px solid var(--plum); }
+  .dp-day.selected{ background:var(--plum); color:#fff; font-weight:700; }
+  .dp-footer{ display:flex; justify-content:space-between; margin-top:8px; border-top:1px solid var(--line); padding-top:8px; }
+  .dp-link{ background:none; border:none; color:var(--plum); font-size:12px; font-weight:600; cursor:pointer; }
+  .dp-link:hover{ text-decoration:underline; }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <div class="topbar">
+    <div class="brand">
+      <span class="brand-name display" id="brandName" contenteditable="true" spellcheck="false">MadeByMedStudio</span>
+      <span class="period-pill" id="periodPill"></span>
+    </div>
+    <div class="top-actions">
+      <select class="icon-btn" id="langSelect" style="cursor:pointer;">
+        <option value="en">🌐 English</option>
+        <option value="fr">🌐 Français</option>
+        <option value="es">🌐 Español</option>
+        <option value="de">🌐 Deutsch</option>
+        <option value="it">🌐 Italiano</option>
+      </select>
+      <button class="icon-btn" id="themeToggle">🌙 Dark mode</button>
+      <button class="icon-btn" id="focusToggle">👁 Focus mode</button>
+      <button class="icon-btn" id="settingsBtn">⚙ Settings</button>
+      <button class="icon-btn" id="menuBtn">☰ Move data</button>
+    </div>
+  </div>
+
+  <div id="tempWarningBanner" data-i18n-html="tempWarning" style="display:none; background:var(--sun-soft); color:var(--warn-text); border-radius:12px; padding:12px 16px; font-size:13.5px; margin-bottom:16px; line-height:1.5;">
+    ⚠ It looks like this file is running from a temporary folder — this usually happens when it's opened directly out of a zip/compressed folder. Your changes may not be saved next time you open it. <b>Please extract this file to a normal folder (like Desktop or Documents) and open it from there.</b>
+  </div>
+
+  <div class="hero">
+    <div>
+      <div class="hero-label" data-i18n="safeToSpend">Safe to spend this period</div>
+      <div class="hero-amount" id="heroAmount">$0.00</div>
+      <div class="hero-note" id="heroNote"></div>
+      <div class="hero-bar-shell">
+        <div class="hero-bar"><div class="hero-bar-fill" id="heroBarFill"></div></div>
+        <div class="hero-bar-labels">
+          <span id="heroOut">Out $0.00</span>
+          <span id="heroIn">of $0.00 in</span>
+        </div>
+      </div>
+      <button class="add-expense-btn" id="openAddExpense" data-i18n="addExpense">+ Add expense</button>
+    </div>
+    <div class="hero-stats">
+      <div class="stat-row"><span class="stat-label"><span class="stat-dot" style="background:var(--moss)"></span><span data-i18n="moneyInThisPeriod">Money in this period</span></span><span class="stat-value" id="statIn">$0.00</span></div>
+      <div class="stat-row"><span class="stat-label"><span class="stat-dot" style="background:var(--coral)"></span><span data-i18n="moneyOut">Money out (spending + bills)</span></span><span class="stat-value" id="statOut">$0.00</span></div>
+      <div class="stat-row"><span class="stat-label"><span class="stat-dot" style="background:var(--sun)"></span><span data-i18n="billsDueSoon">Bills due soon</span></span><span class="stat-value" id="statBillsDue">0</span></div>
+    </div>
+  </div>
+
+  <div id="focusHideable">
+    <div class="grid-2 reverse-weight">
+      <section class="panel">
+        <div class="panel-head"><h2 data-i18n="billsDueSoon">Bills due soon</h2></div>
+        <div id="billTotalsLine" style="font-size:12.5px; color:var(--ink-soft); margin:0 0 10px;"></div>
+        <div id="billsPanelBody"></div>
+        <p style="font-size:11.5px; color:var(--ink-soft); margin:8px 0 0;" data-i18n="billCheckboxHint">✓ Tap the checkbox next to a bill once you've paid it — that's what marks it paid and clears it from "due soon."</p>
+        <button class="btn btn-ghost" id="openAddBill" style="margin-top:10px; width:100%;" data-i18n="addBill">+ Add bill</button>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <h2 data-i18n="categories">Categories</h2>
+          <button class="link-btn" id="manageCatsBtn" data-i18n="manage">Manage</button>
+        </div>
+        <div id="catTotalsLine" style="font-size:12.5px; color:var(--ink-soft); margin:-6px 0 12px;"></div>
+        <div class="cat-grid" id="catGrid"></div>
+      </section>
+    </div>
+
+    <div class="grid-2 reverse-weight">
+      <section class="panel">
+        <div class="panel-head"><h2 data-i18n="secureData">Secure Data</h2></div>
+        <p style="font-size:13px; color:var(--ink-soft); line-height:1.5; margin:0;" data-i18n-html="secureDataText">
+          Every change saves instantly and automatically in this browser — nothing is uploaded anywhere. Each saved copy of this file (a duplicate, a rename, a different folder) keeps its own separate data. Use <b>☰ Move data</b> to carry numbers over between copies or devices.
+        </p>
+      </section>
+      <section class="panel">
+        <div class="panel-head">
+          <h2 data-i18n="incomeThisPeriod">Income this period</h2>
+          <button class="link-btn" id="manageIncomeBtn" data-i18n="manage">Manage</button>
+        </div>
+        <div id="incomeSummary"></div>
+      </section>
+    </div>
+  </div>
+
+  <footer>
+    <button class="btn btn-ghost" id="resetBtn" data-i18n="resetAllData">Reset all data</button>
+  </footer>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- Add expense modal -->
+<div class="modal-backdrop" id="expenseModalBackdrop">
+  <div class="modal">
+    <h3 data-i18n="addExpense">Add expense</h3>
+    <label data-i18n="amount">Amount</label>
+    <input type="number" id="expAmt" step="0.01" placeholder="0.00">
+    <label data-i18n="category">Category</label>
+    <div class="chip-row" id="expCatChips"></div>
+    <label data-i18n="noteOptional">Note (optional)</label>
+    <input type="text" id="expNote" placeholder="what was it?" data-i18n-placeholder="whatWasIt">
+    <div class="modal-actions">
+      <button class="btn btn-ghost" id="expCancel" data-i18n="cancel">Cancel</button>
+      <button class="btn btn-primary" id="expSave" data-i18n="logIt">Log it</button>
+    </div>
+  </div>
+</div>
+
+<!-- Category / Brain dump expense detail modal -->
+<div class="modal-backdrop" id="entryDetailModalBackdrop">
+  <div class="modal">
+    <h3 id="entryDetailTitle">Details</h3>
+    <div id="entryDetailList"></div>
+    <div style="margin-top:14px; border-top:1px solid var(--line); padding-top:14px;">
+      <label data-i18n="addExpenseHere">Add an expense here</label>
+      <input type="number" id="entryAddAmt" step="0.01" placeholder="0.00">
+      <label style="margin-top:8px;" data-i18n="noteOptional">Note (optional)</label>
+      <input type="text" id="entryAddNote" placeholder="what was it?" data-i18n-placeholder="whatWasIt">
+      <button class="btn btn-primary" id="entryAddBtn" style="margin-top:12px; width:100%;" data-i18n="addExpense">+ Add expense</button>
+    </div>
+    <div class="modal-actions"><div></div><button class="btn btn-ghost" id="entryDetailClose" data-i18n="close">Close</button></div>
+  </div>
+</div>
+
+<!-- Category manager modal -->
+<div class="modal-backdrop" id="catModalBackdrop">
+  <div class="modal">
+    <h3 data-i18n="categories">Categories</h3>
+    <div id="catManageList"></div>
+    <div style="margin-top:14px; border-top:1px solid var(--line); padding-top:14px;">
+      <label><span id="catFormLabel" data-i18n="newCategoryName">New category name</span> <span id="newCatEmojiPreview" style="font-size:15px;"></span></label>
+      <input type="text" id="newCatName" placeholder="e.g. Groceries" data-i18n-placeholder="egGroceries">
+      <label data-i18n="monthlyBudget">Monthly budget (leave 0 to just track)</label>
+      <input type="number" id="newCatBudget" step="0.01" placeholder="0.00">
+      <label data-i18n="color">Color</label>
+      <div class="chip-row" id="newCatColorRow"></div>
+      <div style="display:flex; gap:8px; margin-top:12px;">
+        <button class="btn btn-primary" id="addCatBtn" style="flex:1;" data-i18n="addCategory">+ Add category</button>
+        <button class="btn btn-ghost" id="cancelEditCatBtn" style="display:none;" data-i18n="cancel">Cancel</button>
+      </div>
+    </div>
+    <div class="modal-actions"><div></div><button class="btn btn-ghost" id="catModalClose" data-i18n="done">Done</button></div>
+  </div>
+</div>
+
+<!-- Bill modal -->
+<div class="modal-backdrop" id="billModalBackdrop">
+  <div class="modal">
+    <h3 data-i18n="addBill">Add bill</h3>
+    <label data-i18n="name">Name</label>
+    <input type="text" id="billName" placeholder="e.g. Phone" data-i18n-placeholder="egPhone">
+    <label data-i18n="amount">Amount</label>
+    <input type="number" id="billAmt" step="0.01" placeholder="0.00">
+    <label data-i18n="dueDate">Due date</label>
+    <div class="dp-field"><input type="text" id="billDue" readonly></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" id="billCancel" data-i18n="cancel">Cancel</button>
+      <button class="btn btn-primary" id="billSave" data-i18n="addBill">Add bill</button>
+    </div>
+  </div>
+</div>
+
+<!-- Income modal -->
+<div class="modal-backdrop" id="incomeModalBackdrop">
+  <div class="modal">
+    <h3 data-i18n="income">Income</h3>
+    <div id="incomeList"></div>
+    <div style="margin-top:14px; border-top:1px solid var(--line); padding-top:14px;">
+      <label data-i18n="sourceName">Source name</label>
+      <input type="text" id="newIncomeName" placeholder="e.g. Paycheck" data-i18n-placeholder="egPaycheck">
+      <label data-i18n="amountPerPeriod">Amount per period</label>
+      <input type="number" id="newIncomeAmt" step="0.01" placeholder="0.00">
+      <label data-i18n="dateReceived">Date received</label>
+      <div class="dp-field"><input type="text" id="newIncomeDate" readonly></div>
+      <button class="btn btn-primary" id="addIncomeBtn" style="margin-top:12px; width:100%;" data-i18n="addIncome">+ Add income</button>
+    </div>
+    <div class="modal-actions"><div></div><button class="btn btn-ghost" id="incomeModalClose" data-i18n="done">Done</button></div>
+  </div>
+</div>
+
+<!-- Settings modal -->
+<div class="modal-backdrop" id="settingsModalBackdrop">
+  <div class="modal">
+    <h3 data-i18n="settings">Settings</h3>
+    <label data-i18n="currency">Currency</label>
+    <input type="text" id="currencySearch" list="currencyList" placeholder="Type a country or currency (e.g. Japan, Yen, EUR)" data-i18n-placeholder="currencySearchPlaceholder">
+    <datalist id="currencyList"></datalist>
+    <div id="currencyPreview" style="margin-top:8px; font-size:12.5px; color:var(--ink-soft);"></div>
+    <label data-i18n="payCycle">Pay cycle</label>
+    <div class="chip-row" id="cycleChips"></div>
+    <label data-i18n="nextPaydayLabel">Next payday (period resets on this date)</label>
+    <div class="dp-field"><input type="text" id="nextPaydayInput" readonly></div>
+    <div class="modal-actions"><div></div><button class="btn btn-primary" id="settingsClose" data-i18n="save">Save</button></div>
+  </div>
+</div>
+
+<!-- Backup modal -->
+<div class="modal-backdrop" id="backupModalBackdrop">
+  <div class="modal">
+    <h3 data-i18n="moveDataTitle">Move data to another copy</h3>
+    <label data-i18n="moveDataDesc">Your changes already save automatically, and each saved copy of this file keeps its own data. Use this only to carry numbers into a duplicate, a different computer, or a different browser.</label>
+    <textarea class="backup-textarea" id="backupOut" readonly></textarea>
+    <button class="btn btn-ghost" id="copyBackupBtn" style="margin-top:8px; width:100%;" data-i18n="copyToClipboard">Copy to clipboard</button>
+    <button class="btn btn-primary" id="downloadBackupBtn" style="margin-top:8px; width:100%;" data-i18n="downloadBackupFile">💾 Download backup file</button>
+    <label style="margin-top:16px;" data-i18n="restoreFromBackup">Restore from a backup</label>
+    <textarea class="backup-textarea" id="backupIn" placeholder="paste your saved backup here" data-i18n-placeholder="pasteBackupHere"></textarea>
+    <input type="file" id="loadBackupFileInput" accept="application/json,.json" style="display:none;">
+    <button class="btn btn-ghost" id="loadBackupFileBtn" style="margin-top:8px; width:100%;" data-i18n="loadBackupFile">📂 Load from a backup file</button>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" id="backupClose" data-i18n="close">Close</button>
+      <button class="btn btn-primary" id="restoreBtn" data-i18n="restore">Restore</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(async function(){
+  // Each saved copy of this file gets its own storage, keyed to where THIS file
+  // lives (its file path/URL). Duplicate the file to a new name or folder and
+  // it starts fresh, completely separate from any other copy — even in the
+  // same browser. Opening this exact same file again always finds its own data.
+  const COPY_ID = (typeof location !== 'undefined' && location.pathname) ? location.pathname : 'default';
+  const STORAGE_KEY = 'madebymedstudio-state-v1::' + COPY_ID;
+  const THEME_KEY = 'madebymedstudio-theme::' + COPY_ID;
+
+  /* ---------- durable storage engine ----------
+     Two storage backends are written on every save: IndexedDB (larger quota,
+     more resilient in Chrome/Firefox/Safari) and localStorage (kept as a
+     mirror/fallback). Either one surviving is enough to recover your data.
+     We also ask the browser to mark this page's storage "persistent" so it's
+     excluded from automatic clean-up under disk pressure. None of this makes
+     data appear in a *different* browser automatically — browsers never let
+     one browser read another browser's storage, that's a security boundary,
+     not a bug — so the Move Data screen's "Download backup file" is still the
+     way to carry your numbers into another browser or another computer. */
+  const DB_NAME = 'madebymedstudio-db';
+  const DB_STORE = 'kv';
+  let dbPromise = null;
+  function openDB(){
+    if(dbPromise) return dbPromise;
+    dbPromise = new Promise((resolve)=>{
+      if(typeof indexedDB === 'undefined'){ resolve(null); return; }
+      try{
+        const req = indexedDB.open(DB_NAME, 1);
+        req.onupgradeneeded = ()=>{ try{ req.result.createObjectStore(DB_STORE); }catch(e){} };
+        req.onsuccess = ()=> resolve(req.result);
+        req.onerror = ()=> resolve(null);
+      }catch(e){ resolve(null); }
+    });
+    return dbPromise;
+  }
+  async function idbGet(key){
+    const db = await openDB();
+    if(!db) return undefined;
+    return new Promise((resolve)=>{
+      try{
+        const tx = db.transaction(DB_STORE, 'readonly');
+        const req = tx.objectStore(DB_STORE).get(key);
+        req.onsuccess = ()=> resolve(req.result);
+        req.onerror = ()=> resolve(undefined);
+      }catch(e){ resolve(undefined); }
+    });
+  }
+  async function idbSet(key, value){
+    const db = await openDB();
+    if(!db) return false;
+    return new Promise((resolve)=>{
+      try{
+        const tx = db.transaction(DB_STORE, 'readwrite');
+        tx.objectStore(DB_STORE).put(value, key);
+        tx.oncomplete = ()=> resolve(true);
+        tx.onerror = ()=> resolve(false);
+      }catch(e){ resolve(false); }
+    });
+  }
+  try{ if(navigator.storage && navigator.storage.persist) navigator.storage.persist(); }catch(e){}
+
+  /* ---------- theme (light / dark) ---------- */
+  function applyTheme(theme){
+    document.body.classList.toggle('dark-mode', theme === 'dark');
+    const btn = document.getElementById('themeToggle');
+    if(btn) btn.textContent = theme === 'dark' ? t('lightMode') : t('darkMode');
+  }
+  function initTheme(){
+    let saved = null;
+    try{ saved = localStorage.getItem(THEME_KEY); }catch(e){}
+    applyTheme(saved === 'dark' ? 'dark' : 'light');
+  }
+  document.getElementById('themeToggle').onclick = ()=>{
+    const isDark = document.body.classList.contains('dark-mode');
+    const next = isDark ? 'light' : 'dark';
+    applyTheme(next);
+    try{ localStorage.setItem(THEME_KEY, next); }catch(e){}
+  };
+  // If this file is being opened straight out of a zip/compressed folder without
+  // extracting it first, most operating systems unzip it to a NEW temporary
+  // folder every time it's opened — so its path (and therefore its storage key)
+  // changes on every open, and nothing appears to save. Detect the common
+  // temp-folder patterns so we can warn the person instead of failing silently.
+  function looksLikeTempExtraction(){
+    const p = (COPY_ID || '').toLowerCase();
+    const patterns = [
+      '\\temp\\', '/temp/', 'appdata\\local\\temp', 'temporary internet files',
+      'content.outlook', '/var/folders/', 'temporaryitems', '.zip\\', '.zip/',
+      'temp1_', '/tmp/'
+    ];
+    return patterns.some(pat => p.includes(pat));
+  }
+  const COLORS = [
+    {key:'moss', main:'#5C7A5A'}, {key:'plum', main:'#5B4B8A'},
+    {key:'sun', main:'#D98E2E'}, {key:'coral', main:'#C8595C'},
+  ];
+  const CURRENCIES = [
+    {code:'USD', symbol:'$', name:'US Dollar'},
+    {code:'EUR', symbol:'€', name:'Euro'},
+    {code:'GBP', symbol:'£', name:'British Pound'},
+    {code:'JPY', symbol:'¥', name:'Japanese Yen'},
+    {code:'CNY', symbol:'¥', name:'Chinese Yuan'},
+    {code:'INR', symbol:'₹', name:'Indian Rupee'},
+    {code:'CAD', symbol:'$', name:'Canadian Dollar'},
+    {code:'AUD', symbol:'$', name:'Australian Dollar'},
+    {code:'NZD', symbol:'$', name:'New Zealand Dollar'},
+    {code:'CHF', symbol:'Fr', name:'Swiss Franc'},
+    {code:'SEK', symbol:'kr', name:'Swedish Krona'},
+    {code:'NOK', symbol:'kr', name:'Norwegian Krone'},
+    {code:'DKK', symbol:'kr', name:'Danish Krone'},
+    {code:'PLN', symbol:'zł', name:'Polish Złoty'},
+    {code:'CZK', symbol:'Kč', name:'Czech Koruna'},
+    {code:'HUF', symbol:'Ft', name:'Hungarian Forint'},
+    {code:'RON', symbol:'lei', name:'Romanian Leu'},
+    {code:'BGN', symbol:'лв', name:'Bulgarian Lev'},
+    {code:'HRK', symbol:'kn', name:'Croatian Kuna'},
+    {code:'RUB', symbol:'₽', name:'Russian Ruble'},
+    {code:'UAH', symbol:'₴', name:'Ukrainian Hryvnia'},
+    {code:'TRY', symbol:'₺', name:'Turkish Lira'},
+    {code:'BRL', symbol:'R$', name:'Brazilian Real'},
+    {code:'MXN', symbol:'$', name:'Mexican Peso'},
+    {code:'ARS', symbol:'$', name:'Argentine Peso'},
+    {code:'CLP', symbol:'$', name:'Chilean Peso'},
+    {code:'COP', symbol:'$', name:'Colombian Peso'},
+    {code:'PEN', symbol:'S/', name:'Peruvian Sol'},
+    {code:'UYU', symbol:'$U', name:'Uruguayan Peso'},
+    {code:'ZAR', symbol:'R', name:'South African Rand'},
+    {code:'NGN', symbol:'₦', name:'Nigerian Naira'},
+    {code:'EGP', symbol:'E£', name:'Egyptian Pound'},
+    {code:'KES', symbol:'KSh', name:'Kenyan Shilling'},
+    {code:'GHS', symbol:'₵', name:'Ghanaian Cedi'},
+    {code:'MAD', symbol:'د.م.', name:'Moroccan Dirham'},
+    {code:'AED', symbol:'د.إ', name:'UAE Dirham'},
+    {code:'SAR', symbol:'﷼', name:'Saudi Riyal'},
+    {code:'QAR', symbol:'﷼', name:'Qatari Riyal'},
+    {code:'ILS', symbol:'₪', name:'Israeli Shekel'},
+    {code:'JOD', symbol:'د.ا', name:'Jordanian Dinar'},
+    {code:'KWD', symbol:'د.ك', name:'Kuwaiti Dinar'},
+    {code:'PKR', symbol:'₨', name:'Pakistani Rupee'},
+    {code:'BDT', symbol:'৳', name:'Bangladeshi Taka'},
+    {code:'LKR', symbol:'₨', name:'Sri Lankan Rupee'},
+    {code:'NPR', symbol:'₨', name:'Nepalese Rupee'},
+    {code:'IDR', symbol:'Rp', name:'Indonesian Rupiah'},
+    {code:'MYR', symbol:'RM', name:'Malaysian Ringgit'},
+    {code:'SGD', symbol:'$', name:'Singapore Dollar'},
+    {code:'THB', symbol:'฿', name:'Thai Baht'},
+    {code:'PHP', symbol:'₱', name:'Philippine Peso'},
+    {code:'VND', symbol:'₫', name:'Vietnamese Dong'},
+    {code:'KRW', symbol:'₩', name:'South Korean Won'},
+    {code:'HKD', symbol:'$', name:'Hong Kong Dollar'},
+    {code:'TWD', symbol:'NT$', name:'Taiwan Dollar'},
+    {code:'MOP', symbol:'MOP$', name:'Macanese Pataca'},
+  ];
+  const CYCLES = [
+    {key:'weekly', label:{en:'Weekly', fr:'Chaque semaine', es:'Cada semana', de:'Wöchentlich', it:'Settimanale'}, days:7},
+    {key:'biweekly', label:{en:'Every 2 weeks', fr:'Toutes les 2 semaines', es:'Cada 2 semanas', de:'Alle 2 Wochen', it:'Ogni 2 settimane'}, days:14},
+    {key:'semimonthly', label:{en:'Twice a month', fr:'Deux fois par mois', es:'Dos veces al mes', de:'Zweimal im Monat', it:'Due volte al mese'}, days:15},
+    {key:'monthly', label:{en:'Monthly', fr:'Chaque mois', es:'Cada mes', de:'Monatlich', it:'Mensile'}, days:30},
+  ];
+
+  /* ---------- i18n ---------- */
+  const LANG_KEY = 'madebymedstudio-lang::' + COPY_ID;
+  let currentLang = 'en';
+
+  const MONTH_NAMES = {
+    en:['January','February','March','April','May','June','July','August','September','October','November','December'],
+    fr:['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'],
+    es:['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'],
+    de:['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'],
+    it:['gennaio','febbraio','marzo','aprile','maggio','giugno','luglio','agosto','settembre','ottobre','novembre','dicembre'],
+  };
+  const WEEKDAY_NAMES = {
+    en:['Mo','Tu','We','Th','Fr','Sa','Su'],
+    fr:['lu','ma','me','je','ve','sa','di'],
+    es:['lu','ma','mi','ju','vi','sá','do'],
+    de:['Mo','Di','Mi','Do','Fr','Sa','So'],
+    it:['lu','ma','me','gi','ve','sa','do'],
+  };
+  const DP_STRINGS = {
+    en:{clear:'Clear', today:'Today'},
+    fr:{clear:'Effacer', today:'Aujourd\'hui'},
+    es:{clear:'Borrar', today:'Hoy'},
+    de:{clear:'Löschen', today:'Heute'},
+    it:{clear:'Cancella', today:'Oggi'},
+  };
+  function dpStr(key){ return (DP_STRINGS[currentLang] || DP_STRINGS.en)[key]; }
+
+  const I18N = {
+    en: {
+      darkMode:'🌙 Dark mode', lightMode:'☀ Light mode',
+      focusMode:'👁 Focus mode',
+      settings:'⚙ Settings',
+      moveData:'☰ Move data',
+      tempWarning:'⚠ It looks like this file is running from a temporary folder — this usually happens when it\'s opened directly out of a zip/compressed folder. Your changes may not be saved next time you open it. <b>Please extract this file to a normal folder (like Desktop or Documents) and open it from there.</b>',
+      safeToSpend:'Safe to spend this period',
+      addExpense:'+ Add expense',
+      moneyInThisPeriod:'Money in this period',
+      moneyOut:'Money out (spending + bills)',
+      billsDueSoon:'Bills due soon',
+      categories:'Categories',
+      manage:'Manage',
+      secureData:'Secure Data',
+      secureDataText:'Every change saves instantly and automatically in this browser — nothing is uploaded anywhere. Each saved copy of this file (a duplicate, a rename, a different folder) keeps its own separate data. Use <b>☰ Move data</b> to carry numbers over between copies or devices.',
+      incomeThisPeriod:'Income this period',
+      resetAllData:'Reset all data',
+      billCheckboxHint:'✓ Tap the checkbox next to a bill once you\'ve paid it — that\'s what marks it paid and clears it from "due soon."',
+      addBill:'+ Add bill',
+      amount:'Amount',
+      category:'Category',
+      noteOptional:'Note (optional)',
+      whatWasIt:'what was it?',
+      cancel:'Cancel',
+      logIt:'Log it',
+      addExpenseHere:'Add an expense here',
+      close:'Close',
+      newCategoryName:'New category name',
+      editCategoryName:'Edit category name',
+      egGroceries:'e.g. Groceries',
+      monthlyBudget:'Monthly budget (leave 0 to just track)',
+      color:'Color',
+      addCategory:'+ Add category',
+      saveChanges:'✓ Save changes',
+      done:'Done',
+      name:'Name',
+      egPhone:'e.g. Phone',
+      dueDate:'Due date',
+      income:'Income',
+      sourceName:'Source name',
+      egPaycheck:'e.g. Paycheck',
+      amountPerPeriod:'Amount per period',
+      dateReceived:'Date received',
+      addIncome:'+ Add income',
+      currency:'Currency',
+      currencySearchPlaceholder:'Type a country or currency (e.g. Japan, Yen, EUR)',
+      payCycle:'Pay cycle',
+      nextPaydayLabel:'Next payday (period resets on this date)',
+      save:'Save',
+      moveDataTitle:'Move data to another copy',
+      moveDataDesc:'Your changes already save automatically to this browser (and are marked so the browser tries not to clear them). To carry your numbers into another browser or another computer, download a backup file below — that\'s the one copy nothing can wipe out from under you.',
+      copyToClipboard:'Copy to clipboard',
+      downloadBackupFile:'💾 Download backup file',
+      loadBackupFile:'📂 Load from a backup file',
+      restoreFromBackup:'Restore from a backup',
+      pasteBackupHere:'paste your saved backup here',
+      restore:'Restore',
+      pageTitle:'MadeByMedStudio — Safe-to-spend budgeting for ADHD brains',
+      brainDump:'🧠 Brain dump',
+      brainDumpToSort:'🧠 Brain dump — to sort',
+      moveTo:'Move to…',
+      editBudget:'✎ Edit budget',
+      ofBudget:c=>`of ${c} budget`,
+      noBudgetTracking:'no budget — just tracking',
+      over:c=>`${c} over`,
+      left:c=>`${c} left`,
+      itemsCount:n=>`${n} item${n===1?'':'s'} · tap to see details`,
+      brainItemsCount:n=>`${n} item${n===1?'':'s'} · tap to give these a home`,
+      addCategoryTile:'+ Category',
+      totalSpentBudgeted:(spent,budget)=>`Total spent across categories: ${spent} of ${budget} budgeted`,
+      totalSpentPlain:spent=>`Total spent across categories: ${spent}`,
+      paid:c=>`${c} paid`,
+      unpaid:c=>`${c} unpaid`,
+      overdue:n=>`${Math.abs(n)} day${Math.abs(n)===1?'':'s'} overdue`,
+      dueToday:'due today',
+      dueInDays:n=>`due in ${n} day${n===1?'':'s'}`,
+      nothingDueSoon:'✓ Nothing due in the next 10 days.',
+      noUnpaidBills:'✓ No unpaid bills right now.',
+      paidClickToUnmark:'Paid — click to mark unpaid',
+      checkOncePaid:'Check this once you have paid this bill',
+      deleteThisBill:'Delete this bill',
+      noBillsYet:'No bills tracked yet.',
+      noIncomeAdded:'No income added yet.',
+      noIncomeYet:'No income yet.',
+      noCategoriesYet:'No categories yet.',
+      noExpensesYet:'No expenses logged here yet.',
+      addedOn:d=>`added ${d}`,
+      details:'Details',
+      noNoteAdded:'no note added',
+      delete:'delete',
+      edit:'edit',
+      nextPayday:d=>`Next payday ${d}`,
+      out:c=>`Out ${c}`,
+      ofIncomeIn:c=>`of ${c} in`,
+      heroNegative:"You're past what came in — worth a look, not a crisis.",
+      heroTight:"Getting close to the edge. Still your call.",
+      heroOk:"You're good. You've got this.",
+      usingCurrency:(code,symbol,name)=>`Using ${code} (${symbol}) — ${name}`,
+      usingSymbol:s=>`Using symbol: ${s}`,
+      confirmDeleteIncome:name=>`Are you sure you want to delete "${name}"?`,
+      confirmDeleteBill:name=>`Are you sure you want to delete "${name}"?`,
+      confirmDeleteExpense:'Are you sure you want to delete this expense?',
+      confirmDeleteCategory:(name,extra)=>`Are you sure you want to delete "${name}"?${extra}`,
+      confirmDeleteCategoryExtra:n=>` This will also permanently delete ${n} logged expense${n===1?'':'s'} under it.`,
+      confirmClearAll:'This clears everything — categories, bills, income, and spending. Continue?',
+      thisIncome:'this income',
+      thisBill:'this bill',
+      thisCategory:'this category',
+      toastBillAdded:'Bill added.',
+      toastIncomeRemoved:'Income removed.',
+      toastIncomeDateUpdated:'Income date updated.',
+      toastIncomeAdded:'Income added.',
+      toastSettingsSaved:'Settings saved.',
+      toastCopied:'Copied to clipboard.',
+      toastFileSaved:'Backup file downloaded — keep it somewhere safe.',
+      toastSelectManually:'Select all and copy manually.',
+      toastRestored:'Restored.',
+      toastBackupUnreadable:'That backup text could not be read.',
+      toastCleared:'Cleared. Fresh start.',
+      toastMarkedPaid:'Marked paid.',
+      toastMarkedUnpaid:'Marked unpaid.',
+      toastBillDeleted:'Bill deleted.',
+      toastCategoryDeleted:'Category deleted.',
+      toastCategoryUpdated:'Category updated.',
+      toastCategoryAdded:'Category added.',
+      toastExpenseDeleted:'Expense deleted.',
+      toastMovedTo:name=>`Moved to ${name}.`,
+      toastLogged:'Logged.',
+      toastSaveFailed:'Could not save — check browser storage settings.',
+      defaultBrandName:'MadeByMedStudio',
+      defaultIncomeName:'Paycheck',
+      defaultCatGroceries:'Groceries',
+      defaultCatEatingOut:'Eating out',
+      defaultCatTransport:'Transport',
+      defaultCatFun:'Fun',
+      carriedOverNote:'carried over from before',
+    },
+    fr: {
+      darkMode:'🌙 Mode sombre', lightMode:'☀ Mode clair',
+      focusMode:'👁 Mode concentration',
+      settings:'⚙ Réglages',
+      moveData:'☰ Déplacer les données',
+      tempWarning:'⚠ Il semble que ce fichier soit ouvert depuis un dossier temporaire — cela arrive souvent quand il est ouvert directement depuis un zip/dossier compressé. Vos modifications risquent de ne pas être enregistrées la prochaine fois. <b>Veuillez extraire ce fichier dans un dossier normal (comme Bureau ou Documents) et l\'ouvrir depuis là.</b>',
+      safeToSpend:'Montant disponible cette période',
+      addExpense:'+ Ajouter une dépense',
+      moneyInThisPeriod:'Argent reçu cette période',
+      moneyOut:'Argent dépensé (dépenses + factures)',
+      billsDueSoon:'Factures bientôt dues',
+      categories:'Catégories',
+      manage:'Gérer',
+      secureData:'Données sécurisées',
+      secureDataText:'Chaque modification est enregistrée instantanément et automatiquement dans ce navigateur — rien n\'est envoyé en ligne. Chaque copie enregistrée de ce fichier (un doublon, un renommage, un autre dossier) garde ses propres données séparées. Utilisez <b>☰ Déplacer les données</b> pour transférer les chiffres entre copies ou appareils.',
+      incomeThisPeriod:'Revenus de cette période',
+      resetAllData:'Réinitialiser toutes les données',
+      billCheckboxHint:'✓ Cochez la case à côté d\'une facture une fois payée — cela la marque comme payée et la retire de « bientôt dues ».',
+      addBill:'+ Ajouter une facture',
+      amount:'Montant',
+      category:'Catégorie',
+      noteOptional:'Note (facultatif)',
+      whatWasIt:'c\'était quoi ?',
+      cancel:'Annuler',
+      logIt:'Enregistrer',
+      addExpenseHere:'Ajouter une dépense ici',
+      close:'Fermer',
+      newCategoryName:'Nom de la nouvelle catégorie',
+      editCategoryName:'Modifier le nom de la catégorie',
+      egGroceries:'ex. Courses',
+      monthlyBudget:'Budget mensuel (laisser 0 pour juste suivre)',
+      color:'Couleur',
+      addCategory:'+ Ajouter une catégorie',
+      saveChanges:'✓ Enregistrer les modifications',
+      done:'Terminé',
+      name:'Nom',
+      egPhone:'ex. Téléphone',
+      dueDate:'Date d\'échéance',
+      income:'Revenus',
+      sourceName:'Nom de la source',
+      egPaycheck:'ex. Salaire',
+      amountPerPeriod:'Montant par période',
+      dateReceived:'Date de réception',
+      addIncome:'+ Ajouter un revenu',
+      currency:'Devise',
+      currencySearchPlaceholder:'Tapez un pays ou une devise (ex. Japon, Yen, EUR)',
+      payCycle:'Cycle de paie',
+      nextPaydayLabel:'Prochaine paie (la période se réinitialise à cette date)',
+      save:'Enregistrer',
+      moveDataTitle:'Déplacer les données vers une autre copie',
+      moveDataDesc:'Vos modifications sont déjà enregistrées automatiquement, et chaque copie enregistrée de ce fichier garde ses propres données. Utilisez ceci uniquement pour transférer les chiffres vers un doublon, un autre ordinateur ou un autre navigateur.',
+      copyToClipboard:'Copier dans le presse-papiers',
+      restoreFromBackup:'Restaurer depuis une sauvegarde',
+      pasteBackupHere:'collez votre sauvegarde ici',
+      restore:'Restaurer',
+      pageTitle:'MadeByMedStudio — Budget « montant disponible » pour cerveaux TDAH',
+      brainDump:'🧠 Vide-cerveau',
+      brainDumpToSort:'🧠 Vide-cerveau — à trier',
+      moveTo:'Déplacer vers…',
+      editBudget:'✎ Modifier le budget',
+      ofBudget:c=>`sur ${c} de budget`,
+      noBudgetTracking:'pas de budget — suivi seulement',
+      over:c=>`${c} de dépassement`,
+      left:c=>`${c} restant`,
+      itemsCount:n=>`${n} élément${n===1?'':'s'} · touchez pour voir les détails`,
+      brainItemsCount:n=>`${n} élément${n===1?'':'s'} · touchez pour leur trouver une place`,
+      addCategoryTile:'+ Catégorie',
+      totalSpentBudgeted:(spent,budget)=>`Total dépensé sur les catégories : ${spent} sur ${budget} budgétés`,
+      totalSpentPlain:spent=>`Total dépensé sur les catégories : ${spent}`,
+      paid:c=>`${c} payé`,
+      unpaid:c=>`${c} non payé`,
+      overdue:n=>`${Math.abs(n)} jour${Math.abs(n)===1?'':'s'} de retard`,
+      dueToday:'échéance aujourd\'hui',
+      dueInDays:n=>`échéance dans ${n} jour${n===1?'':'s'}`,
+      nothingDueSoon:'✓ Rien à payer dans les 10 prochains jours.',
+      noUnpaidBills:'✓ Aucune facture impayée pour le moment.',
+      paidClickToUnmark:'Payée — cliquez pour marquer comme non payée',
+      checkOncePaid:'Cochez une fois cette facture payée',
+      deleteThisBill:'Supprimer cette facture',
+      noBillsYet:'Aucune facture suivie pour le moment.',
+      noIncomeAdded:'Aucun revenu ajouté pour le moment.',
+      noIncomeYet:'Aucun revenu pour le moment.',
+      noCategoriesYet:'Aucune catégorie pour le moment.',
+      noExpensesYet:'Aucune dépense enregistrée ici pour le moment.',
+      addedOn:d=>`ajouté le ${d}`,
+      details:'Détails',
+      noNoteAdded:'aucune note ajoutée',
+      delete:'supprimer',
+      edit:'modifier',
+      nextPayday:d=>`Prochaine paie le ${d}`,
+      out:c=>`Sorti ${c}`,
+      ofIncomeIn:c=>`sur ${c} reçus`,
+      heroNegative:'Vous avez dépassé ce qui est rentré — ça vaut le coup d\'y jeter un œil, pas de panique.',
+      heroTight:'Vous approchez de la limite. C\'est toujours vous qui décidez.',
+      heroOk:'Tout va bien. Vous gérez.',
+      usingCurrency:(code,symbol,name)=>`Utilise ${code} (${symbol}) — ${name}`,
+      usingSymbol:s=>`Utilise le symbole : ${s}`,
+      confirmDeleteIncome:name=>`Voulez-vous vraiment supprimer « ${name} » ?`,
+      confirmDeleteBill:name=>`Voulez-vous vraiment supprimer « ${name} » ?`,
+      confirmDeleteExpense:'Voulez-vous vraiment supprimer cette dépense ?',
+      confirmDeleteCategory:(name,extra)=>`Voulez-vous vraiment supprimer « ${name} » ?${extra}`,
+      confirmDeleteCategoryExtra:n=>` Cela supprimera aussi définitivement ${n} dépense${n===1?'':'s'} enregistrée${n===1?'':'s'} sous cette catégorie.`,
+      confirmClearAll:'Cela efface tout — catégories, factures, revenus et dépenses. Continuer ?',
+      thisIncome:'ce revenu',
+      thisBill:'cette facture',
+      thisCategory:'cette catégorie',
+      toastBillAdded:'Facture ajoutée.',
+      toastIncomeRemoved:'Revenu supprimé.',
+      toastIncomeDateUpdated:'Date de revenu mise à jour.',
+      toastIncomeAdded:'Revenu ajouté.',
+      toastSettingsSaved:'Réglages enregistrés.',
+      toastCopied:'Copié dans le presse-papiers.',
+      toastSelectManually:'Sélectionnez tout et copiez manuellement.',
+      toastRestored:'Restauré.',
+      toastBackupUnreadable:'Ce texte de sauvegarde n\'a pas pu être lu.',
+      toastCleared:'Tout effacé. Nouveau départ.',
+      toastMarkedPaid:'Marquée payée.',
+      toastMarkedUnpaid:'Marquée non payée.',
+      toastBillDeleted:'Facture supprimée.',
+      toastCategoryDeleted:'Catégorie supprimée.',
+      toastCategoryUpdated:'Catégorie mise à jour.',
+      toastCategoryAdded:'Catégorie ajoutée.',
+      toastExpenseDeleted:'Dépense supprimée.',
+      toastMovedTo:name=>`Déplacé vers ${name}.`,
+      toastLogged:'Enregistré.',
+      toastSaveFailed:'Impossible d\'enregistrer — vérifiez les réglages de stockage du navigateur.',
+      defaultBrandName:'MadeByMedStudio',
+      defaultIncomeName:'Salaire',
+      defaultCatGroceries:'Courses',
+      defaultCatEatingOut:'Restaurants',
+      defaultCatTransport:'Transport',
+      defaultCatFun:'Loisirs',
+      carriedOverNote:'reporté d\'avant',
+    },
+    es: {
+      darkMode:'🌙 Modo oscuro', lightMode:'☀ Modo claro',
+      focusMode:'👁 Modo concentración',
+      settings:'⚙ Ajustes',
+      moveData:'☰ Mover datos',
+      tempWarning:'⚠ Parece que este archivo se está ejecutando desde una carpeta temporal — esto suele pasar cuando se abre directamente desde un zip o carpeta comprimida. Es posible que tus cambios no se guarden la próxima vez que lo abras. <b>Por favor, extrae este archivo a una carpeta normal (como Escritorio o Documentos) y ábrelo desde ahí.</b>',
+      safeToSpend:'Disponible para gastar este período',
+      addExpense:'+ Añadir gasto',
+      moneyInThisPeriod:'Dinero recibido este período',
+      moneyOut:'Dinero gastado (gastos + facturas)',
+      billsDueSoon:'Facturas próximas a vencer',
+      categories:'Categorías',
+      manage:'Gestionar',
+      secureData:'Datos seguros',
+      secureDataText:'Cada cambio se guarda instantánea y automáticamente en este navegador — nada se sube a internet. Cada copia guardada de este archivo (un duplicado, un renombrado, otra carpeta) conserva sus propios datos por separado. Usa <b>☰ Mover datos</b> para transferir los números entre copias o dispositivos.',
+      incomeThisPeriod:'Ingresos de este período',
+      resetAllData:'Restablecer todos los datos',
+      billCheckboxHint:'✓ Marca la casilla junto a una factura una vez pagada — eso la marca como pagada y la quita de "próximas a vencer".',
+      addBill:'+ Añadir factura',
+      amount:'Importe',
+      category:'Categoría',
+      noteOptional:'Nota (opcional)',
+      whatWasIt:'¿qué fue?',
+      cancel:'Cancelar',
+      logIt:'Registrar',
+      addExpenseHere:'Añadir un gasto aquí',
+      close:'Cerrar',
+      newCategoryName:'Nombre de la nueva categoría',
+      editCategoryName:'Editar nombre de la categoría',
+      egGroceries:'ej. Supermercado',
+      monthlyBudget:'Presupuesto mensual (deja 0 para solo hacer seguimiento)',
+      color:'Color',
+      addCategory:'+ Añadir categoría',
+      saveChanges:'✓ Guardar cambios',
+      done:'Listo',
+      name:'Nombre',
+      egPhone:'ej. Teléfono',
+      dueDate:'Fecha de vencimiento',
+      income:'Ingresos',
+      sourceName:'Nombre de la fuente',
+      egPaycheck:'ej. Nómina',
+      amountPerPeriod:'Importe por período',
+      dateReceived:'Fecha de recepción',
+      addIncome:'+ Añadir ingreso',
+      currency:'Moneda',
+      currencySearchPlaceholder:'Escribe un país o moneda (ej. Japón, Yen, EUR)',
+      payCycle:'Ciclo de pago',
+      nextPaydayLabel:'Próximo día de pago (el período se reinicia en esta fecha)',
+      save:'Guardar',
+      moveDataTitle:'Mover datos a otra copia',
+      moveDataDesc:'Tus cambios ya se guardan automáticamente, y cada copia guardada de este archivo conserva sus propios datos. Usa esto solo para transferir números a un duplicado, otro ordenador u otro navegador.',
+      copyToClipboard:'Copiar al portapapeles',
+      restoreFromBackup:'Restaurar desde una copia de seguridad',
+      pasteBackupHere:'pega aquí tu copia de seguridad',
+      restore:'Restaurar',
+      pageTitle:'MadeByMedStudio — Presupuesto "disponible para gastar" para cerebros con TDAH',
+      brainDump:'🧠 Vaciado de ideas',
+      brainDumpToSort:'🧠 Vaciado de ideas — por clasificar',
+      moveTo:'Mover a…',
+      editBudget:'✎ Editar presupuesto',
+      ofBudget:c=>`de ${c} de presupuesto`,
+      noBudgetTracking:'sin presupuesto — solo seguimiento',
+      over:c=>`${c} de exceso`,
+      left:c=>`${c} restante`,
+      itemsCount:n=>`${n} elemento${n===1?'':'s'} · toca para ver detalles`,
+      brainItemsCount:n=>`${n} elemento${n===1?'':'s'} · toca para darles un lugar`,
+      addCategoryTile:'+ Categoría',
+      totalSpentBudgeted:(spent,budget)=>`Total gastado en categorías: ${spent} de ${budget} presupuestados`,
+      totalSpentPlain:spent=>`Total gastado en categorías: ${spent}`,
+      paid:c=>`${c} pagado`,
+      unpaid:c=>`${c} sin pagar`,
+      overdue:n=>`${Math.abs(n)} día${Math.abs(n)===1?'':'s'} de retraso`,
+      dueToday:'vence hoy',
+      dueInDays:n=>`vence en ${n} día${n===1?'':'s'}`,
+      nothingDueSoon:'✓ Nada que pagar en los próximos 10 días.',
+      noUnpaidBills:'✓ No hay facturas pendientes por ahora.',
+      paidClickToUnmark:'Pagada — haz clic para marcar como no pagada',
+      checkOncePaid:'Marca esto una vez pagada esta factura',
+      deleteThisBill:'Eliminar esta factura',
+      noBillsYet:'Aún no hay facturas registradas.',
+      noIncomeAdded:'Aún no se ha añadido ningún ingreso.',
+      noIncomeYet:'Aún no hay ingresos.',
+      noCategoriesYet:'Aún no hay categorías.',
+      noExpensesYet:'Aún no hay gastos registrados aquí.',
+      addedOn:d=>`añadido el ${d}`,
+      details:'Detalles',
+      noNoteAdded:'sin nota añadida',
+      delete:'eliminar',
+      edit:'editar',
+      nextPayday:d=>`Próximo día de pago ${d}`,
+      out:c=>`Gastado ${c}`,
+      ofIncomeIn:c=>`de ${c} recibidos`,
+      heroNegative:'Has superado lo que entró — vale la pena revisarlo, no es una crisis.',
+      heroTight:'Te estás acercando al límite. Sigue siendo tu decisión.',
+      heroOk:'Vas bien. Lo tienes controlado.',
+      usingCurrency:(code,symbol,name)=>`Usando ${code} (${symbol}) — ${name}`,
+      usingSymbol:s=>`Usando símbolo: ${s}`,
+      confirmDeleteIncome:name=>`¿Seguro que quieres eliminar "${name}"?`,
+      confirmDeleteBill:name=>`¿Seguro que quieres eliminar "${name}"?`,
+      confirmDeleteExpense:'¿Seguro que quieres eliminar este gasto?',
+      confirmDeleteCategory:(name,extra)=>`¿Seguro que quieres eliminar "${name}"?${extra}`,
+      confirmDeleteCategoryExtra:n=>` Esto también eliminará permanentemente ${n} gasto${n===1?'':'s'} registrado${n===1?'':'s'} en ella.`,
+      confirmClearAll:'Esto borra todo — categorías, facturas, ingresos y gastos. ¿Continuar?',
+      thisIncome:'este ingreso',
+      thisBill:'esta factura',
+      thisCategory:'esta categoría',
+      toastBillAdded:'Factura añadida.',
+      toastIncomeRemoved:'Ingreso eliminado.',
+      toastIncomeDateUpdated:'Fecha del ingreso actualizada.',
+      toastIncomeAdded:'Ingreso añadido.',
+      toastSettingsSaved:'Ajustes guardados.',
+      toastCopied:'Copiado al portapapeles.',
+      toastSelectManually:'Selecciona todo y copia manualmente.',
+      toastRestored:'Restaurado.',
+      toastBackupUnreadable:'No se pudo leer ese texto de copia de seguridad.',
+      toastCleared:'Todo borrado. Nuevo comienzo.',
+      toastMarkedPaid:'Marcada como pagada.',
+      toastMarkedUnpaid:'Marcada como no pagada.',
+      toastBillDeleted:'Factura eliminada.',
+      toastCategoryDeleted:'Categoría eliminada.',
+      toastCategoryUpdated:'Categoría actualizada.',
+      toastCategoryAdded:'Categoría añadida.',
+      toastExpenseDeleted:'Gasto eliminado.',
+      toastMovedTo:name=>`Movido a ${name}.`,
+      toastLogged:'Registrado.',
+      toastSaveFailed:'No se pudo guardar — revisa la configuración de almacenamiento del navegador.',
+      defaultBrandName:'MadeByMedStudio',
+      defaultIncomeName:'Nómina',
+      defaultCatGroceries:'Supermercado',
+      defaultCatEatingOut:'Comer fuera',
+      defaultCatTransport:'Transporte',
+      defaultCatFun:'Ocio',
+      carriedOverNote:'trasladado de antes',
+    },
+    de: {
+      darkMode:'🌙 Dunkelmodus', lightMode:'☀ Hellmodus',
+      focusMode:'👁 Fokusmodus',
+      settings:'⚙ Einstellungen',
+      moveData:'☰ Daten verschieben',
+      tempWarning:'⚠ Es sieht so aus, als würde diese Datei aus einem temporären Ordner ausgeführt — das passiert meist, wenn sie direkt aus einem ZIP/komprimierten Ordner geöffnet wird. Deine Änderungen werden beim nächsten Öffnen möglicherweise nicht gespeichert. <b>Bitte entpacke diese Datei in einen normalen Ordner (z. B. Desktop oder Dokumente) und öffne sie von dort aus.</b>',
+      safeToSpend:'Verfügbar für diesen Zeitraum',
+      addExpense:'+ Ausgabe hinzufügen',
+      moneyInThisPeriod:'Geld in diesem Zeitraum',
+      moneyOut:'Geld ausgegeben (Ausgaben + Rechnungen)',
+      billsDueSoon:'Bald fällige Rechnungen',
+      categories:'Kategorien',
+      manage:'Verwalten',
+      secureData:'Sichere Daten',
+      secureDataText:'Jede Änderung wird sofort und automatisch in diesem Browser gespeichert — nichts wird hochgeladen. Jede gespeicherte Kopie dieser Datei (ein Duplikat, eine Umbenennung, ein anderer Ordner) behält ihre eigenen, separaten Daten. Nutze <b>☰ Daten verschieben</b>, um Zahlen zwischen Kopien oder Geräten zu übertragen.',
+      incomeThisPeriod:'Einkommen in diesem Zeitraum',
+      resetAllData:'Alle Daten zurücksetzen',
+      billCheckboxHint:'✓ Tippe auf das Kästchen neben einer Rechnung, sobald sie bezahlt ist — das markiert sie als bezahlt und entfernt sie aus „bald fällig".',
+      addBill:'+ Rechnung hinzufügen',
+      amount:'Betrag',
+      category:'Kategorie',
+      noteOptional:'Notiz (optional)',
+      whatWasIt:'was war das?',
+      cancel:'Abbrechen',
+      logIt:'Eintragen',
+      addExpenseHere:'Ausgabe hier hinzufügen',
+      close:'Schließen',
+      newCategoryName:'Name der neuen Kategorie',
+      editCategoryName:'Kategoriename bearbeiten',
+      egGroceries:'z. B. Lebensmittel',
+      monthlyBudget:'Monatsbudget (0 lassen, um nur zu verfolgen)',
+      color:'Farbe',
+      addCategory:'+ Kategorie hinzufügen',
+      saveChanges:'✓ Änderungen speichern',
+      done:'Fertig',
+      name:'Name',
+      egPhone:'z. B. Telefon',
+      dueDate:'Fälligkeitsdatum',
+      income:'Einkommen',
+      sourceName:'Quellenname',
+      egPaycheck:'z. B. Gehalt',
+      amountPerPeriod:'Betrag pro Zeitraum',
+      dateReceived:'Erhaltungsdatum',
+      addIncome:'+ Einkommen hinzufügen',
+      currency:'Währung',
+      currencySearchPlaceholder:'Land oder Währung eingeben (z. B. Japan, Yen, EUR)',
+      payCycle:'Zahlungszyklus',
+      nextPaydayLabel:'Nächster Zahltag (der Zeitraum wird an diesem Datum zurückgesetzt)',
+      save:'Speichern',
+      moveDataTitle:'Daten in eine andere Kopie verschieben',
+      moveDataDesc:'Deine Änderungen werden bereits automatisch gespeichert, und jede gespeicherte Kopie dieser Datei behält ihre eigenen Daten. Nutze dies nur, um Zahlen in ein Duplikat, einen anderen Computer oder einen anderen Browser zu übertragen.',
+      copyToClipboard:'In die Zwischenablage kopieren',
+      restoreFromBackup:'Aus einer Sicherung wiederherstellen',
+      pasteBackupHere:'deine Sicherung hier einfügen',
+      restore:'Wiederherstellen',
+      pageTitle:'MadeByMedStudio — Verfügbares-Geld-Budget für ADHS-Gehirne',
+      brainDump:'🧠 Gedanken-Ablage',
+      brainDumpToSort:'🧠 Gedanken-Ablage — zu sortieren',
+      moveTo:'Verschieben nach…',
+      editBudget:'✎ Budget bearbeiten',
+      ofBudget:c=>`von ${c} Budget`,
+      noBudgetTracking:'kein Budget — nur Verfolgung',
+      over:c=>`${c} über`,
+      left:c=>`${c} übrig`,
+      itemsCount:n=>`${n} Eintrag${n===1?'':'e'} · zum Anzeigen tippen`,
+      brainItemsCount:n=>`${n} Eintrag${n===1?'':'e'} · zum Zuordnen tippen`,
+      addCategoryTile:'+ Kategorie',
+      totalSpentBudgeted:(spent,budget)=>`Insgesamt ausgegeben in Kategorien: ${spent} von ${budget} budgetiert`,
+      totalSpentPlain:spent=>`Insgesamt ausgegeben in Kategorien: ${spent}`,
+      paid:c=>`${c} bezahlt`,
+      unpaid:c=>`${c} unbezahlt`,
+      overdue:n=>`${Math.abs(n)} Tag${Math.abs(n)===1?'':'e'} überfällig`,
+      dueToday:'heute fällig',
+      dueInDays:n=>`fällig in ${n} Tag${n===1?'':'en'}`,
+      nothingDueSoon:'✓ In den nächsten 10 Tagen ist nichts fällig.',
+      noUnpaidBills:'✓ Derzeit keine unbezahlten Rechnungen.',
+      paidClickToUnmark:'Bezahlt — klicken, um als unbezahlt zu markieren',
+      checkOncePaid:'Markiere dies, sobald diese Rechnung bezahlt ist',
+      deleteThisBill:'Diese Rechnung löschen',
+      noBillsYet:'Noch keine Rechnungen erfasst.',
+      noIncomeAdded:'Noch kein Einkommen hinzugefügt.',
+      noIncomeYet:'Noch kein Einkommen.',
+      noCategoriesYet:'Noch keine Kategorien.',
+      noExpensesYet:'Hier noch keine Ausgaben erfasst.',
+      addedOn:d=>`hinzugefügt am ${d}`,
+      details:'Details',
+      noNoteAdded:'keine Notiz hinzugefügt',
+      delete:'löschen',
+      edit:'bearbeiten',
+      nextPayday:d=>`Nächster Zahltag ${d}`,
+      out:c=>`Ausgegeben ${c}`,
+      ofIncomeIn:c=>`von ${c} erhalten`,
+      heroNegative:'Du hast mehr ausgegeben, als eingegangen ist — einen Blick wert, aber kein Grund zur Panik.',
+      heroTight:'Es wird knapp. Immer noch deine Entscheidung.',
+      heroOk:'Alles gut. Du hast es im Griff.',
+      usingCurrency:(code,symbol,name)=>`Verwendet ${code} (${symbol}) — ${name}`,
+      usingSymbol:s=>`Verwendetes Symbol: ${s}`,
+      confirmDeleteIncome:name=>`Möchtest du „${name}" wirklich löschen?`,
+      confirmDeleteBill:name=>`Möchtest du „${name}" wirklich löschen?`,
+      confirmDeleteExpense:'Möchtest du diese Ausgabe wirklich löschen?',
+      confirmDeleteCategory:(name,extra)=>`Möchtest du „${name}" wirklich löschen?${extra}`,
+      confirmDeleteCategoryExtra:n=>` Dadurch werden auch ${n} erfasste Ausgabe${n===1?'':'n'} darin dauerhaft gelöscht.`,
+      confirmClearAll:'Dies löscht alles — Kategorien, Rechnungen, Einkommen und Ausgaben. Fortfahren?',
+      thisIncome:'dieses Einkommen',
+      thisBill:'diese Rechnung',
+      thisCategory:'diese Kategorie',
+      toastBillAdded:'Rechnung hinzugefügt.',
+      toastIncomeRemoved:'Einkommen entfernt.',
+      toastIncomeDateUpdated:'Einkommensdatum aktualisiert.',
+      toastIncomeAdded:'Einkommen hinzugefügt.',
+      toastSettingsSaved:'Einstellungen gespeichert.',
+      toastCopied:'In die Zwischenablage kopiert.',
+      toastSelectManually:'Alles auswählen und manuell kopieren.',
+      toastRestored:'Wiederhergestellt.',
+      toastBackupUnreadable:'Dieser Sicherungstext konnte nicht gelesen werden.',
+      toastCleared:'Gelöscht. Neuanfang.',
+      toastMarkedPaid:'Als bezahlt markiert.',
+      toastMarkedUnpaid:'Als unbezahlt markiert.',
+      toastBillDeleted:'Rechnung gelöscht.',
+      toastCategoryDeleted:'Kategorie gelöscht.',
+      toastCategoryUpdated:'Kategorie aktualisiert.',
+      toastCategoryAdded:'Kategorie hinzugefügt.',
+      toastExpenseDeleted:'Ausgabe gelöscht.',
+      toastMovedTo:name=>`Verschoben nach ${name}.`,
+      toastLogged:'Eingetragen.',
+      toastSaveFailed:'Konnte nicht gespeichert werden — Browser-Speichereinstellungen prüfen.',
+      defaultBrandName:'MadeByMedStudio',
+      defaultIncomeName:'Gehalt',
+      defaultCatGroceries:'Lebensmittel',
+      defaultCatEatingOut:'Auswärts essen',
+      defaultCatTransport:'Transport',
+      defaultCatFun:'Freizeit',
+      carriedOverNote:'von vorher übertragen',
+    },
+    it: {
+      darkMode:'🌙 Modalità scura', lightMode:'☀ Modalità chiara',
+      focusMode:'👁 Modalità concentrazione',
+      settings:'⚙ Impostazioni',
+      moveData:'☰ Sposta dati',
+      tempWarning:'⚠ Sembra che questo file sia in esecuzione da una cartella temporanea — di solito succede quando viene aperto direttamente da uno zip/cartella compressa. Le modifiche potrebbero non essere salvate la prossima volta che lo apri. <b>Estrai questo file in una cartella normale (come Desktop o Documenti) e aprilo da lì.</b>',
+      safeToSpend:'Disponibile da spendere questo periodo',
+      addExpense:'+ Aggiungi spesa',
+      moneyInThisPeriod:'Entrate di questo periodo',
+      moneyOut:'Uscite (spese + bollette)',
+      billsDueSoon:'Bollette in scadenza',
+      categories:'Categorie',
+      manage:'Gestisci',
+      secureData:'Dati sicuri',
+      secureDataText:'Ogni modifica viene salvata istantaneamente e automaticamente in questo browser — nulla viene caricato online. Ogni copia salvata di questo file (un duplicato, una rinomina, una cartella diversa) mantiene i propri dati separati. Usa <b>☰ Sposta dati</b> per trasferire i numeri tra copie o dispositivi.',
+      incomeThisPeriod:'Entrate di questo periodo',
+      resetAllData:'Reimposta tutti i dati',
+      billCheckboxHint:'✓ Tocca la casella accanto a una bolletta una volta pagata — questo la segna come pagata e la rimuove da "in scadenza".',
+      addBill:'+ Aggiungi bolletta',
+      amount:'Importo',
+      category:'Categoria',
+      noteOptional:'Nota (facoltativa)',
+      whatWasIt:'cos\'era?',
+      cancel:'Annulla',
+      logIt:'Registra',
+      addExpenseHere:'Aggiungi una spesa qui',
+      close:'Chiudi',
+      newCategoryName:'Nome della nuova categoria',
+      editCategoryName:'Modifica nome categoria',
+      egGroceries:'es. Spesa',
+      monthlyBudget:'Budget mensile (lascia 0 per solo monitorare)',
+      color:'Colore',
+      addCategory:'+ Aggiungi categoria',
+      saveChanges:'✓ Salva modifiche',
+      done:'Fatto',
+      name:'Nome',
+      egPhone:'es. Telefono',
+      dueDate:'Data di scadenza',
+      income:'Entrate',
+      sourceName:'Nome della fonte',
+      egPaycheck:'es. Stipendio',
+      amountPerPeriod:'Importo per periodo',
+      dateReceived:'Data di ricezione',
+      addIncome:'+ Aggiungi entrata',
+      currency:'Valuta',
+      currencySearchPlaceholder:'Digita un paese o una valuta (es. Giappone, Yen, EUR)',
+      payCycle:'Ciclo di pagamento',
+      nextPaydayLabel:'Prossimo giorno di paga (il periodo si azzera in questa data)',
+      save:'Salva',
+      moveDataTitle:'Sposta dati in un\'altra copia',
+      moveDataDesc:'Le tue modifiche vengono già salvate automaticamente, e ogni copia salvata di questo file mantiene i propri dati. Usa questa funzione solo per trasferire numeri in un duplicato, un altro computer o un altro browser.',
+      copyToClipboard:'Copia negli appunti',
+      restoreFromBackup:'Ripristina da un backup',
+      pasteBackupHere:'incolla qui il tuo backup',
+      restore:'Ripristina',
+      pageTitle:'MadeByMedStudio — Budget "disponibile da spendere" per cervelli ADHD',
+      brainDump:'🧠 Scarica idee',
+      brainDumpToSort:'🧠 Scarica idee — da ordinare',
+      moveTo:'Sposta in…',
+      editBudget:'✎ Modifica budget',
+      ofBudget:c=>`su ${c} di budget`,
+      noBudgetTracking:'nessun budget — solo monitoraggio',
+      over:c=>`${c} in eccesso`,
+      left:c=>`${c} rimanente`,
+      itemsCount:n=>`${n} element${n===1?'o':'i'} · tocca per i dettagli`,
+      brainItemsCount:n=>`${n} element${n===1?'o':'i'} · tocca per assegnarli`,
+      addCategoryTile:'+ Categoria',
+      totalSpentBudgeted:(spent,budget)=>`Totale speso nelle categorie: ${spent} di ${budget} previsti`,
+      totalSpentPlain:spent=>`Totale speso nelle categorie: ${spent}`,
+      paid:c=>`${c} pagato`,
+      unpaid:c=>`${c} non pagato`,
+      overdue:n=>`${Math.abs(n)} giorn${Math.abs(n)===1?'o':'i'} di ritardo`,
+      dueToday:'in scadenza oggi',
+      dueInDays:n=>`in scadenza tra ${n} giorn${n===1?'o':'i'}`,
+      nothingDueSoon:'✓ Nulla in scadenza nei prossimi 10 giorni.',
+      noUnpaidBills:'✓ Nessuna bolletta non pagata al momento.',
+      paidClickToUnmark:'Pagata — clicca per segnare come non pagata',
+      checkOncePaid:'Segna questa una volta pagata la bolletta',
+      deleteThisBill:'Elimina questa bolletta',
+      noBillsYet:'Ancora nessuna bolletta monitorata.',
+      noIncomeAdded:'Ancora nessuna entrata aggiunta.',
+      noIncomeYet:'Ancora nessuna entrata.',
+      noCategoriesYet:'Ancora nessuna categoria.',
+      noExpensesYet:'Ancora nessuna spesa registrata qui.',
+      addedOn:d=>`aggiunto il ${d}`,
+      details:'Dettagli',
+      noNoteAdded:'nessuna nota aggiunta',
+      delete:'elimina',
+      edit:'modifica',
+      nextPayday:d=>`Prossimo giorno di paga ${d}`,
+      out:c=>`Uscite ${c}`,
+      ofIncomeIn:c=>`su ${c} entrati`,
+      heroNegative:'Hai speso più di quanto è entrato — vale la pena dare un\'occhiata, non è una crisi.',
+      heroTight:'Ti stai avvicinando al limite. La decisione resta comunque tua.',
+      heroOk:'Va tutto bene. Ce la fai.',
+      usingCurrency:(code,symbol,name)=>`Utilizzo ${code} (${symbol}) — ${name}`,
+      usingSymbol:s=>`Simbolo utilizzato: ${s}`,
+      confirmDeleteIncome:name=>`Vuoi davvero eliminare "${name}"?`,
+      confirmDeleteBill:name=>`Vuoi davvero eliminare "${name}"?`,
+      confirmDeleteExpense:'Vuoi davvero eliminare questa spesa?',
+      confirmDeleteCategory:(name,extra)=>`Vuoi davvero eliminare "${name}"?${extra}`,
+      confirmDeleteCategoryExtra:n=>` Questo eliminerà anche in modo permanente ${n} spes${n===1?'a':'e'} registrat${n===1?'a':'e'} al suo interno.`,
+      confirmClearAll:'Questo cancella tutto — categorie, bollette, entrate e spese. Continuare?',
+      thisIncome:'questa entrata',
+      thisBill:'questa bolletta',
+      thisCategory:'questa categoria',
+      toastBillAdded:'Bolletta aggiunta.',
+      toastIncomeRemoved:'Entrata rimossa.',
+      toastIncomeDateUpdated:'Data dell\'entrata aggiornata.',
+      toastIncomeAdded:'Entrata aggiunta.',
+      toastSettingsSaved:'Impostazioni salvate.',
+      toastCopied:'Copiato negli appunti.',
+      toastSelectManually:'Seleziona tutto e copia manualmente.',
+      toastRestored:'Ripristinato.',
+      toastBackupUnreadable:'Impossibile leggere quel testo di backup.',
+      toastCleared:'Tutto cancellato. Nuovo inizio.',
+      toastMarkedPaid:'Segnata come pagata.',
+      toastMarkedUnpaid:'Segnata come non pagata.',
+      toastBillDeleted:'Bolletta eliminata.',
+      toastCategoryDeleted:'Categoria eliminata.',
+      toastCategoryUpdated:'Categoria aggiornata.',
+      toastCategoryAdded:'Categoria aggiunta.',
+      toastExpenseDeleted:'Spesa eliminata.',
+      toastMovedTo:name=>`Spostato in ${name}.`,
+      toastLogged:'Registrato.',
+      toastSaveFailed:'Impossibile salvare — controlla le impostazioni di archiviazione del browser.',
+      defaultBrandName:'MadeByMedStudio',
+      defaultIncomeName:'Stipendio',
+      defaultCatGroceries:'Spesa',
+      defaultCatEatingOut:'Mangiare fuori',
+      defaultCatTransport:'Trasporti',
+      defaultCatFun:'Svago',
+      carriedOverNote:'riportato da prima',
+    }
+  };
+  function t(key, ...args){
+    const dict = I18N[currentLang] || I18N.en;
+    const val = (key in dict) ? dict[key] : I18N.en[key];
+    if(typeof val === 'function') return val(...args);
+    return val;
+  }
+  function applyI18nStatic(){
+    document.documentElement.lang = currentLang;
+    document.querySelectorAll('[data-i18n]').forEach(el=>{
+      el.textContent = t(el.getAttribute('data-i18n'));
+    });
+    document.querySelectorAll('[data-i18n-html]').forEach(el=>{
+      el.innerHTML = t(el.getAttribute('data-i18n-html'));
+    });
+    document.querySelectorAll('[data-i18n-placeholder]').forEach(el=>{
+      el.placeholder = t(el.getAttribute('data-i18n-placeholder'));
+    });
+    document.title = t('pageTitle');
+    document.getElementById('themeToggle').textContent = document.body.classList.contains('dark-mode') ? t('lightMode') : t('darkMode');
+    document.getElementById('focusToggle').textContent = t('focusMode');
+    document.getElementById('settingsBtn').textContent = t('settings');
+    document.getElementById('menuBtn').textContent = t('moveData');
+    const langSel = document.getElementById('langSelect');
+    if(langSel) langSel.value = currentLang;
+    document.querySelectorAll('input.dp-trigger, input.dp-trigger-inline').forEach(inp=>{
+      inp.value = dpDisplay(inp.dataset.iso || '');
+    });
+  }
+  function setLang(lang){
+    currentLang = (lang === 'fr' || lang === 'es' || lang === 'de' || lang === 'it') ? lang : 'en';
+    try{ localStorage.setItem(LANG_KEY, currentLang); }catch(e){}
+    applyI18nStatic();
+    if(state){ renderAll(); }
+  }
+  function initLang(){
+    let saved = null;
+    try{ saved = localStorage.getItem(LANG_KEY); }catch(e){}
+    if(saved === 'fr' || saved === 'en' || saved === 'es' || saved === 'de' || saved === 'it'){
+      currentLang = saved;
+    } else {
+      // first run on this copy — guess from browser locale, default to English
+      let browserLang = '';
+      try{ browserLang = (navigator.language || (navigator.languages && navigator.languages[0]) || '').toLowerCase(); }catch(e){}
+      currentLang = browserLang.startsWith('fr') ? 'fr' : (browserLang.startsWith('es') ? 'es' : (browserLang.startsWith('de') ? 'de' : (browserLang.startsWith('it') ? 'it' : 'en')));
+    }
+    applyI18nStatic();
+  }
+
+  let state = null;
+
+  const EMOJI_RULES = [
+    [['grocer','food shop','supermarket'], '🛒'],
+    [['rent','mortgage','housing'], '🏠'],
+    [['car','gas','fuel','transport','bus','train','commute','uber','taxi','parking'], '🚗'],
+    [['eat out','restaurant','dining','takeout','takeaway','fast food'], '🍜'],
+    [['coffee','cafe'], '☕'],
+    [['fun','entertain','game','gaming','hobby'], '🎈'],
+    [['health','medic','doctor','dentist','pharmac','therapy'], '💊'],
+    [['subscription','streaming','netflix','spotify'], '📺'],
+    [['phone','mobile','cell'], '📱'],
+    [['internet','wifi'], '📶'],
+    [['travel','flight','vacation','holiday','trip'], '✈️'],
+    [['pet','dog','cat','vet'], '🐾'],
+    [['gift','present'], '🎁'],
+    [['cloth','shopping','apparel','fashion'], '👗'],
+    [['utilit','electric','water bill','power'], '💡'],
+    [['kid','child','daycare','school supplies'], '🧸'],
+    [['gym','fitness','workout'], '🏋️'],
+    [['insurance'], '🛡️'],
+    [['saving','invest','retirement'], '💰'],
+    [['education','tuition','course','book'], '📚'],
+    [['debt','loan','credit card'], '💳'],
+    [['beauty','hair','salon','skincare'], '💇'],
+    [['charity','donation','giving'], '❤️'],
+    [['alcohol','bar','beer','wine'], '🍷'],
+    [['home','furniture','decor'], '🛋️'],
+    [['baby'], '🍼'],
+  ];
+  function guessEmojiKeywordOnly(name){
+    const lower = (name||'').toLowerCase();
+    for(const [keywords, emoji] of EMOJI_RULES){
+      if(keywords.some(k => lower.includes(k))) return emoji;
+    }
+    return null;
+  }
+  function guessEmoji(name, fallbackIndex){
+    const matched = guessEmojiKeywordOnly(name);
+    if(matched) return matched;
+    const emojiPool = ['💵','🏠','🚗','📚','💡','🎁','☕','💊','✈️','🐾'];
+    return emojiPool[fallbackIndex % emojiPool.length];
+  }
+
+  function uid(){ return Math.random().toString(36).slice(2,9); }
+  function todayISO(){ return new Date().toISOString().slice(0,10); }
+  function addDays(iso, n){ const d = new Date(iso+'T00:00:00'); d.setDate(d.getDate()+n); return d.toISOString().slice(0,10); }
+  function addMonths(iso, n){ const d = new Date(iso+'T00:00:00'); d.setMonth(d.getMonth()+n); return d.toISOString().slice(0,10); }
+  function daysBetween(a, b){ const MS = 86400000; const d1 = new Date(a+'T00:00:00'); const d2 = new Date(b+'T00:00:00'); return Math.round((d2-d1)/MS); }
+  function fmtDate(iso){ const locale = currentLang==='fr'?'fr-FR':(currentLang==='es'?'es-ES':(currentLang==='de'?'de-DE':(currentLang==='it'?'it-IT':'en-US'))); return new Date(iso+'T00:00:00').toLocaleDateString(locale,{month:'short', day:'numeric'}); }
+
+  /* ---------- custom date picker (fully localized, independent of OS/browser locale) ---------- */
+  let dpOpenPanel = null, dpOpenCleanup = null;
+  function isoToDate(iso){ return new Date((iso||todayISO())+'T00:00:00'); }
+  function dateToISO(d){ return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
+  function dpDisplay(iso){
+    if(!iso) return '';
+    const locale = currentLang==='fr'?'fr-FR':(currentLang==='es'?'es-ES':(currentLang==='de'?'de-DE':(currentLang==='it'?'it-IT':'en-US')));
+    return isoToDate(iso).toLocaleDateString(locale, {day:'numeric', month:'short', year:'numeric'});
+  }
+  function closeDatePicker(){
+    if(dpOpenPanel){ dpOpenPanel.remove(); dpOpenPanel = null; }
+    if(dpOpenCleanup){ document.removeEventListener('mousedown', dpOpenCleanup, true); document.removeEventListener('keydown', dpOpenCleanup, true); dpOpenCleanup = null; }
+  }
+  function setDatePickerValue(input, iso){
+    input.dataset.iso = iso || '';
+    input.value = dpDisplay(iso);
+  }
+  function initDatePicker(input, initialIso, onChange){
+    input.readOnly = true;
+    input.classList.add('dp-trigger');
+    setDatePickerValue(input, initialIso || '');
+    input.onclick = ()=> openDatePicker(input, onChange);
+  }
+  function openDatePicker(input, onChange){
+    closeDatePicker();
+    const seedIso = input.dataset.iso || todayISO();
+    let seedDate = isoToDate(seedIso);
+    let cursorY = seedDate.getFullYear(), cursorM = seedDate.getMonth();
+    const panel = document.createElement('div');
+    panel.className = 'dp-panel';
+    document.body.appendChild(panel);
+    dpOpenPanel = panel;
+    function render(){
+      const months = MONTH_NAMES[currentLang] || MONTH_NAMES.en;
+      const weekdays = WEEKDAY_NAMES[currentLang] || WEEKDAY_NAMES.en;
+      const first = new Date(cursorY, cursorM, 1);
+      const startOffset = (first.getDay() + 6) % 7; // Monday-first
+      const daysInMonth = new Date(cursorY, cursorM+1, 0).getDate();
+      const prevMonthDays = new Date(cursorY, cursorM, 0).getDate();
+      const todayIso = todayISO();
+      const selIso = input.dataset.iso || '';
+      let cells = '';
+      for(let i=0;i<startOffset;i++){ cells += `<button type="button" class="dp-day muted" disabled>${prevMonthDays - startOffset + 1 + i}</button>`; }
+      for(let d=1; d<=daysInMonth; d++){
+        const iso = dateToISO(new Date(cursorY, cursorM, d));
+        const cls = ['dp-day'];
+        if(iso===selIso) cls.push('selected'); else if(iso===todayIso) cls.push('today');
+        cells += `<button type="button" class="${cls.join(' ')}" data-iso="${iso}">${d}</button>`;
+      }
+      const trailing = (7 - ((startOffset + daysInMonth) % 7)) % 7;
+      for(let d=1; d<=trailing; d++){ cells += `<button type="button" class="dp-day muted" disabled>${d}</button>`; }
+      panel.innerHTML = `
+        <div class="dp-header">
+          <span class="dp-month-label">${months[cursorM]} ${cursorY}</span>
+          <div class="dp-nav">
+            <button type="button" class="dp-nav-btn" data-nav="prev">‹</button>
+            <button type="button" class="dp-nav-btn" data-nav="next">›</button>
+          </div>
+        </div>
+        <div class="dp-weekdays">${weekdays.map(w=>`<span>${w}</span>`).join('')}</div>
+        <div class="dp-grid">${cells}</div>
+        <div class="dp-footer">
+          <button type="button" class="dp-link" data-act="clear">${dpStr('clear')}</button>
+          <button type="button" class="dp-link" data-act="today">${dpStr('today')}</button>
+        </div>`;
+      panel.querySelector('[data-nav="prev"]').onclick = ()=>{ cursorM--; if(cursorM<0){cursorM=11; cursorY--;} render(); };
+      panel.querySelector('[data-nav="next"]').onclick = ()=>{ cursorM++; if(cursorM>11){cursorM=0; cursorY++;} render(); };
+      panel.querySelectorAll('.dp-day[data-iso]').forEach(btn=>{
+        btn.onclick = ()=>{ const iso = btn.getAttribute('data-iso'); setDatePickerValue(input, iso); closeDatePicker(); if(onChange) onChange(iso); };
+      });
+      panel.querySelector('[data-act="clear"]').onclick = ()=>{ setDatePickerValue(input, ''); closeDatePicker(); if(onChange) onChange(''); };
+      panel.querySelector('[data-act="today"]').onclick = ()=>{ const iso = todayISO(); setDatePickerValue(input, iso); closeDatePicker(); if(onChange) onChange(iso); };
+    }
+    render();
+    const r = input.getBoundingClientRect();
+    panel.style.top = Math.max(8, Math.min(r.bottom+6, window.innerHeight-320)) + 'px';
+    panel.style.left = Math.max(8, Math.min(r.left, window.innerWidth-268)) + 'px';
+    dpOpenCleanup = (e)=>{
+      if(e.type==='keydown'){ if(e.key==='Escape') closeDatePicker(); return; }
+      if(!panel.contains(e.target) && e.target!==input) closeDatePicker();
+    };
+    setTimeout(()=>{ document.addEventListener('mousedown', dpOpenCleanup, true); document.addEventListener('keydown', dpOpenCleanup, true); }, 0);
+  }
+  function fmt(n){
+    const v = Math.round((n+Number.EPSILON)*100)/100;
+    const sign = v<0 ? '-' : '';
+    return sign + state.currency + Math.abs(v).toFixed(2);
+  }
+  function categoryTotal(c){ return (c.expenses||[]).reduce((s,e)=>s+(e.amount||0),0); }
+
+  function defaultState(){
+    const today = todayISO();
+    return {
+      brandName: t('defaultBrandName'),
+      currency: '$',
+      payCycle: 'monthly',
+      periodStart: today,
+      nextPayday: addMonths(today, 1),
+      focusMode: false,
+      lang: currentLang,
+      income: [ {id:'i1', name:t('defaultIncomeName'), amount:2200, date: today} ],
+      categories: [
+        {id:'c1', name:t('defaultCatGroceries'), emoji:'🛒', color:'moss', budget:450, expenses:[]},
+        {id:'c2', name:t('defaultCatEatingOut'), emoji:'🍜', color:'sun', budget:180, expenses:[]},
+        {id:'c3', name:t('defaultCatTransport'), emoji:'🚌', color:'plum', budget:140, expenses:[]},
+        {id:'c4', name:t('defaultCatFun'), emoji:'🎈', color:'coral', budget:120, expenses:[]},
+      ],
+      brainDump: [],
+      bills: []
+    };
+  }
+
+  async function loadState(){
+    try{
+      let raw = await idbGet(STORAGE_KEY);
+      if(raw === undefined || raw === null){
+        try{ raw = localStorage.getItem(STORAGE_KEY); }catch(e){}
+      }
+      if(raw){
+        const parsedRaw = typeof raw === 'string' ? JSON.parse(raw) : raw;
+        const parsed = Object.assign(defaultState(), parsedRaw);
+        // migrate categories saved before per-expense tracking existed
+        parsed.categories.forEach(c=>{
+          if(!Array.isArray(c.expenses)){
+            c.expenses = (typeof c.spent === 'number' && c.spent > 0)
+              ? [{id:uid(), amount:c.spent, note:t('carriedOverNote'), date: parsed.periodStart}]
+              : [];
+          }
+          delete c.spent;
+        });
+        // migrate income entries saved before dates were tracked
+        (parsed.income||[]).forEach(i=>{
+          if(!i.date) i.date = parsed.periodStart;
+        });
+        return parsed;
+      }
+    }catch(e){ console.error('load failed', e); }
+    return defaultState();
+  }
+  async function saveState(){
+    const json = JSON.stringify(state);
+    let savedSomewhere = false;
+    try{ savedSomewhere = (await idbSet(STORAGE_KEY, json)) || savedSomewhere; }catch(e){}
+    try{ localStorage.setItem(STORAGE_KEY, json); savedSomewhere = true; }
+    catch(e){ console.error('localStorage save failed', e); }
+    if(!savedSomewhere) showToast(t('toastSaveFailed'));
+  }
+  function showToast(msg){
+    const t = document.getElementById('toast');
+    t.textContent = msg; t.classList.add('show');
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(()=>t.classList.remove('show'), 1700);
+  }
+
+  /* ---------- period rollover ---------- */
+  function cycleDays(){ return (CYCLES.find(c=>c.key===state.payCycle)||CYCLES[3]).days; }
+  function advancePayday(iso){
+    return state.payCycle === 'monthly' ? addMonths(iso,1) : addDays(iso, cycleDays());
+  }
+  function rolloverIfNeeded(){
+    const today = todayISO();
+    let rolled = false;
+    while(state.nextPayday <= today){
+      state.periodStart = state.nextPayday;
+      state.nextPayday = advancePayday(state.nextPayday);
+      state.categories.forEach(c=> c.expenses = []);
+      state.brainDump = [];
+      state.bills.forEach(b=>{ b.paid = false; b.due = advancePayday(b.due) === b.due ? b.due : b.due; });
+      // advance bill due dates that fell within the closed period, roughly by one cycle
+      state.bills.forEach(b=>{
+        if(b.due <= state.periodStart) b.due = state.payCycle==='monthly' ? addMonths(b.due,1) : addDays(b.due, cycleDays());
+      });
+      rolled = true;
+    }
+    return rolled;
+  }
+
+  /* ---------- computed totals ---------- */
+  function totals(){
+    const incomeTotal = state.income.reduce((s,i)=>s+ (i.amount||0), 0);
+    const catSpent = state.categories.reduce((s,c)=>s+ categoryTotal(c), 0);
+    const brainSpent = state.brainDump.reduce((s,e)=>s+ (e.amount||0), 0);
+    const paidBills = state.bills.filter(b=>b.paid).reduce((s,b)=>s+ (b.amount||0), 0);
+    const moneyOut = catSpent + brainSpent + paidBills;
+    const safe = incomeTotal - moneyOut;
+    const billsDue = state.bills.filter(b=>!b.paid && daysBetween(todayISO(), b.due) <= 10).length;
+    return {incomeTotal, moneyOut, safe, billsDue};
+  }
+
+  /* ---------- render ---------- */
+  function renderTopbar(){
+    document.getElementById('brandName').textContent = state.brandName;
+    document.getElementById('periodPill').textContent = t('nextPayday', fmtDate(state.nextPayday));
+    document.getElementById('focusToggle').classList.toggle('active', state.focusMode);
+    document.getElementById('focusHideable').style.display = state.focusMode ? 'none' : 'block';
+  }
+
+  function renderHero(){
+    const {incomeTotal, moneyOut, safe, billsDue} = totals();
+    const el = document.getElementById('heroAmount');
+    el.textContent = fmt(safe);
+    const pct = incomeTotal>0 ? Math.min(100,(moneyOut/incomeTotal)*100) : 0;
+    let mood = 'ok';
+    if(safe < 0) mood='negative'; else if(incomeTotal>0 && pct>80) mood='tight';
+    el.className = 'hero-amount' + (mood!=='ok' ? ' '+mood : '');
+    const fill = document.getElementById('heroBarFill');
+    fill.style.width = pct+'%';
+    fill.className = 'hero-bar-fill' + (mood!=='ok' ? ' '+mood : '');
+    document.getElementById('heroOut').textContent = t('out', fmt(moneyOut));
+    document.getElementById('heroIn').textContent = t('ofIncomeIn', fmt(incomeTotal));
+    document.getElementById('heroNote').textContent =
+      safe < 0 ? t('heroNegative') :
+      mood==='tight' ? t('heroTight') :
+      t('heroOk');
+    document.getElementById('statIn').textContent = fmt(incomeTotal);
+    document.getElementById('statOut').textContent = fmt(moneyOut);
+    document.getElementById('statBillsDue').textContent = billsDue;
+  }
+
+  function renderCategories(){
+    const grid = document.getElementById('catGrid');
+    grid.innerHTML = '';
+    const brainTotal = state.brainDump.reduce((s,e)=>s+e.amount,0);
+    const brain = document.createElement('div');
+    brain.className = 'cat-card brain';
+    brain.innerHTML = `<div class="cat-top"><span class="cat-name" style="color:var(--plum);">${t('brainDumpToSort')}</span></div>
+      <div class="cat-spent" style="color:var(--plum);">${fmt(brainTotal)}</div>
+      <div class="cat-note">${t('brainItemsCount', state.brainDump.length)}</div>`;
+    brain.onclick = ()=> openEntryDetailModal('brain');
+    grid.appendChild(brain);
+
+    let totalSpentAll = 0, totalBudgetAll = 0;
+    state.categories.forEach(c=>{
+      const color = COLORS.find(x=>x.key===c.color)||COLORS[0];
+      const hasBudget = c.budget > 0;
+      const spent = categoryTotal(c);
+      const count = (c.expenses||[]).length;
+      const pct = hasBudget ? Math.min(100,(spent/c.budget)*100) : 0;
+      totalSpentAll += spent;
+      if(hasBudget) totalBudgetAll += c.budget;
+      const div = document.createElement('div');
+      div.className = 'cat-card';
+      div.style.cursor = 'pointer';
+      div.innerHTML = `
+        <div class="cat-top">
+          <span class="cat-name">${c.emoji} ${c.name}</span>
+          <button class="pocket-edit" data-editbudget="${c.id}" title="${t('editBudget')}" style="background:none; border:none; color:var(--ink-soft); cursor:pointer; font-size:12.5px;">${t('editBudget')}</button>
+        </div>
+        <div class="cat-spent" style="color:${color.main}">${fmt(spent)}</div>
+        <div class="cat-of">${hasBudget ? t('ofBudget', fmt(c.budget)) : t('noBudgetTracking')}${hasBudget ? ` · <span style="color:${(c.budget-spent)<0?'var(--coral)':'var(--moss)'}; font-weight:600;">${(c.budget-spent)<0 ? t('over', fmt(spent-c.budget)) : t('left', fmt(c.budget-spent))}</span>` : ''}</div>
+        ${hasBudget ? `<div class="cat-bar"><div class="cat-bar-fill" style="width:${pct}%; background:${color.main}"></div></div>` : ''}
+        <div class="cat-note">${t('itemsCount', count)}</div>
+      `;
+      div.onclick = ()=> openEntryDetailModal(c.id);
+      const editBtn = div.querySelector('[data-editbudget]');
+      editBtn.onclick = (e)=>{ e.stopPropagation(); openCatModal(); startEditCategory(c.id); };
+      grid.appendChild(div);
+    });
+
+    const addTile = document.createElement('div');
+    addTile.className = 'cat-card add';
+    addTile.textContent = t('addCategoryTile');
+    addTile.onclick = ()=> openCatModal();
+    grid.appendChild(addTile);
+
+    const totalsLine = document.getElementById('catTotalsLine');
+    totalsLine.textContent = totalBudgetAll > 0
+      ? t('totalSpentBudgeted', fmt(totalSpentAll), fmt(totalBudgetAll))
+      : t('totalSpentPlain', fmt(totalSpentAll));
+  }
+
+  function renderBills(){
+    const body = document.getElementById('billsPanelBody');
+    const today = todayISO();
+    const paidTotal = state.bills.filter(b=>b.paid).reduce((s,b)=>s+(b.amount||0),0);
+    const unpaidTotal = state.bills.filter(b=>!b.paid).reduce((s,b)=>s+(b.amount||0),0);
+    document.getElementById('billTotalsLine').innerHTML =
+      `<span style="color:var(--moss); font-weight:600;">${t('paid', fmt(paidTotal))}</span> · <span style="color:var(--coral); font-weight:600;">${t('unpaid', fmt(unpaidTotal))}</span>`;
+    const upcoming = state.bills.filter(b=>!b.paid).sort((a,b)=>a.due.localeCompare(b.due));
+    const dueSoon = upcoming.filter(b => daysBetween(today, b.due) <= 10);
+    if(dueSoon.length){
+      body.innerHTML = dueSoon.map(b=>{
+        const days = daysBetween(today, b.due);
+        const whenText = days < 0 ? t('overdue', days)
+                        : days === 0 ? t('dueToday')
+                        : t('dueInDays', days);
+        return `<div class="callout">⚠ ${b.name} — ${fmt(b.amount)} · ${whenText}</div>`;
+      }).join('');
+    } else if(upcoming.length){
+      body.innerHTML = `<div class="callout safe">${t('nothingDueSoon')}</div>`;
+    } else {
+      body.innerHTML = `<div class="callout safe">${t('noUnpaidBills')}</div>`;
+    }
+    const list = document.createElement('div');
+    if(state.bills.length===0){
+      list.innerHTML = `<div class="empty-note">${t('noBillsYet')}</div>`;
+    } else {
+      state.bills.slice().sort((a,b)=>a.due.localeCompare(b.due)).forEach(b=>{
+        const row = document.createElement('div');
+        row.className = 'bill-row';
+        row.innerHTML = `
+          <button class="bill-check ${b.paid?'on':''}" data-billtoggle="${b.id}" title="${b.paid ? t('paidClickToUnmark') : t('checkOncePaid')}">${b.paid?'✓':''}</button>
+          <span class="bill-name">${b.name}</span>
+          <span class="bill-due">${fmtDate(b.due)}</span>
+          <span class="bill-amt">${fmt(b.amount)}</span>
+          <button class="bill-del" data-billdel="${b.id}" title="${t('deleteThisBill')}">✕</button>
+        `;
+        list.appendChild(row);
+      });
+    }
+    body.appendChild(list);
+    body.querySelectorAll('[data-billtoggle]').forEach(btn=>{
+      btn.onclick = ()=>{
+        const b = state.bills.find(x=>x.id===btn.getAttribute('data-billtoggle'));
+        b.paid = !b.paid; saveState(); renderAll();
+        showToast(b.paid ? t('toastMarkedPaid') : t('toastMarkedUnpaid'));
+      };
+    });
+    body.querySelectorAll('[data-billdel]').forEach(btn=>{
+      btn.onclick = ()=>{
+        const id = btn.getAttribute('data-billdel');
+        const b = state.bills.find(x=>x.id===id);
+        if(!confirm(t('confirmDeleteBill', b?b.name:t('thisBill')))) return;
+        state.bills = state.bills.filter(x=>x.id!==id);
+        saveState(); renderAll();
+        showToast(t('toastBillDeleted'));
+      };
+    });
+  }
+
+  function renderIncomeSummary(){
+    const wrap = document.getElementById('incomeSummary');
+    wrap.innerHTML = '';
+    if(state.income.length===0){
+      wrap.innerHTML = `<div class="empty-note">${t('noIncomeAdded')}</div>`;
+      return;
+    }
+    state.income.forEach(i=>{
+      const row = document.createElement('div');
+      row.className = 'list-row';
+      row.innerHTML = `<span>${i.name}<br><span style="font-size:11px; color:var(--ink-soft);">${t('addedOn', i.date ? fmtDate(i.date) : '—')}</span></span><span class="mono" style="font-weight:600;">${fmt(i.amount)}</span>`;
+      wrap.appendChild(row);
+    });
+  }
+
+  function renderAll(){
+    renderTopbar();
+    renderHero();
+    renderCategories();
+    renderBills();
+    renderIncomeSummary();
+  }
+
+  /* ---------- brand name edit ---------- */
+  const brandEl = document.getElementById('brandName');
+  brandEl.addEventListener('blur', ()=>{
+    state.brandName = brandEl.textContent.trim() || 'MadeByMedStudio';
+    brandEl.textContent = state.brandName;
+    saveState();
+  });
+  brandEl.addEventListener('keydown', e=>{ if(e.key==='Enter'){ e.preventDefault(); brandEl.blur(); } });
+
+  /* ---------- focus mode ---------- */
+  document.getElementById('focusToggle').onclick = ()=>{
+    state.focusMode = !state.focusMode;
+    saveState(); renderAll();
+  };
+
+  /* ---------- expense modal ---------- */
+  let expenseCatId = 'brain';
+  function openExpenseModal(){
+    const chips = document.getElementById('expCatChips');
+    chips.innerHTML = '';
+    const brainChip = document.createElement('button');
+    brainChip.type='button'; brainChip.className='chip'+(expenseCatId==='brain'?' selected':'');
+    brainChip.textContent = t('brainDump');
+    brainChip.onclick = ()=>{ expenseCatId='brain'; openExpenseModal(); };
+    chips.appendChild(brainChip);
+    state.categories.forEach(c=>{
+      const chip = document.createElement('button');
+      chip.type='button'; chip.className='chip'+(expenseCatId===c.id?' selected':'');
+      chip.textContent = c.emoji+' '+c.name;
+      chip.onclick = ()=>{ expenseCatId=c.id; openExpenseModal(); };
+      chips.appendChild(chip);
+    });
+    document.getElementById('expenseModalBackdrop').classList.add('open');
+    document.getElementById('expAmt').focus();
+  }
+  document.getElementById('openAddExpense').onclick = openExpenseModal;
+  document.getElementById('expCancel').onclick = ()=> document.getElementById('expenseModalBackdrop').classList.remove('open');
+  document.getElementById('expenseModalBackdrop').addEventListener('click', e=>{ if(e.target.id==='expenseModalBackdrop') e.currentTarget.classList.remove('open'); });
+  document.getElementById('expSave').onclick = ()=>{
+    const amt = parseFloat(document.getElementById('expAmt').value);
+    const note = document.getElementById('expNote').value.trim();
+    if(!amt || amt<=0){ document.getElementById('expAmt').focus(); return; }
+    if(expenseCatId==='brain'){
+      state.brainDump.push({id:uid(), amount:amt, note, date:todayISO()});
+    } else {
+      const c = state.categories.find(x=>x.id===expenseCatId);
+      if(c){
+        if(!Array.isArray(c.expenses)) c.expenses = [];
+        c.expenses.push({id:uid(), amount:amt, note, date:todayISO()});
+      }
+    }
+    saveState(); renderAll();
+    document.getElementById('expAmt').value=''; document.getElementById('expNote').value='';
+    document.getElementById('expenseModalBackdrop').classList.remove('open');
+    showToast(t('toastLogged'));
+  };
+
+  /* ---------- category manager ---------- */
+  let newCatColor = 'moss';
+  let editingCatId = null;
+  function renderCatManageList(){
+    const wrap = document.getElementById('catManageList');
+    wrap.innerHTML = '';
+    if(state.categories.length===0){ wrap.innerHTML = `<div class="empty-note">${t('noCategoriesYet')}</div>`; return; }
+    state.categories.forEach(c=>{
+      const row = document.createElement('div');
+      row.className = 'list-row';
+      row.innerHTML = `<span>${c.emoji} ${c.name} <span style="color:var(--ink-soft); font-size:12px;">${c.budget>0? '· '+fmt(c.budget)+'/period':''}</span></span>
+        <span class="list-row-actions">
+          <button class="mini-btn" data-catedit="${c.id}">${t('edit')}</button>
+          <button class="mini-btn" data-catdel="${c.id}">${t('delete')}</button>
+        </span>`;
+      wrap.appendChild(row);
+    });
+    wrap.querySelectorAll('[data-catedit]').forEach(btn=>{
+      btn.onclick = ()=> startEditCategory(btn.getAttribute('data-catedit'));
+    });
+    wrap.querySelectorAll('[data-catdel]').forEach(btn=>{
+      btn.onclick = ()=>{
+        const id = btn.getAttribute('data-catdel');
+        const cat = state.categories.find(x=>x.id===id);
+        const label = cat ? cat.name : t('thisCategory');
+        const hasExpenses = cat && (cat.expenses||[]).length > 0;
+        const extra = hasExpenses ? t('confirmDeleteCategoryExtra', cat.expenses.length) : '';
+        const msg = t('confirmDeleteCategory', label, extra);
+        if(!confirm(msg)) return;
+        if(editingCatId === id) cancelEditCategory();
+        state.categories = state.categories.filter(x=>x.id!==id);
+        saveState(); renderCatManageList(); renderAll();
+        showToast(t('toastCategoryDeleted'));
+      };
+    });
+  }
+  function startEditCategory(id){
+    const c = state.categories.find(x=>x.id===id);
+    if(!c) return;
+    editingCatId = id;
+    newCatColor = c.color;
+    document.getElementById('catFormLabel').textContent = t('editCategoryName');
+    document.getElementById('newCatName').value = c.name;
+    document.getElementById('newCatBudget').value = c.budget || '';
+    document.getElementById('newCatEmojiPreview').textContent = c.emoji;
+    document.getElementById('addCatBtn').textContent = t('saveChanges');
+    document.getElementById('cancelEditCatBtn').style.display = 'inline-block';
+    renderNewCatColorRow();
+    document.getElementById('newCatName').focus();
+  }
+  function cancelEditCategory(){
+    editingCatId = null;
+    newCatColor = 'moss';
+    document.getElementById('catFormLabel').textContent = t('newCategoryName');
+    document.getElementById('newCatName').value = '';
+    document.getElementById('newCatBudget').value = '';
+    document.getElementById('newCatEmojiPreview').textContent = '';
+    document.getElementById('addCatBtn').textContent = t('addCategory');
+    document.getElementById('cancelEditCatBtn').style.display = 'none';
+    renderNewCatColorRow();
+  }
+  function renderNewCatColorRow(){
+    const row = document.getElementById('newCatColorRow');
+    row.innerHTML = '';
+    COLORS.forEach(c=>{
+      const b = document.createElement('button');
+      b.type='button'; b.className='emoji-choice'+(newCatColor===c.key?' selected':'');
+      b.style.background = c.main+'22';
+      b.onclick = ()=>{ newCatColor=c.key; renderNewCatColorRow(); };
+      row.appendChild(b);
+    });
+  }
+  function entryOwner(id){
+    if(id==='brain') return {name:t('brainDump'), entries: state.brainDump};
+    const c = state.categories.find(x=>x.id===id);
+    return c ? {name: c.emoji+' '+c.name, entries: c.expenses||[]} : null;
+  }
+  function renderEntryDetailList(id){
+    const owner = entryOwner(id);
+    const wrap = document.getElementById('entryDetailList');
+    wrap.innerHTML = '';
+    if(!owner || owner.entries.length===0){
+      wrap.innerHTML = `<div class="empty-note">${t('noExpensesYet')}</div>`;
+      return;
+    }
+    owner.entries.slice().sort((a,b)=> b.date.localeCompare(a.date)).forEach(entry=>{
+      const row = document.createElement('div');
+      row.className = 'entry-row';
+      let moveOptions = '';
+      if(id==='brain'){
+        moveOptions = `<select class="entry-move-select" data-move="${entry.id}">
+          <option value="">${t('moveTo')}</option>
+          ${state.categories.map(c=>`<option value="${c.id}">${c.emoji} ${c.name}</option>`).join('')}
+        </select>`;
+      }
+      row.innerHTML = `
+        <div class="entry-top">
+          <span class="entry-date">${fmtDate(entry.date)}</span>
+          <span class="entry-amt">${fmt(entry.amount)}</span>
+        </div>
+        <div class="entry-note ${entry.note ? '' : 'empty'}">${entry.note ? entry.note.replace(/</g,'&lt;') : t('noNoteAdded')}</div>
+        <div class="entry-actions">
+          ${moveOptions}
+          <button class="mini-btn" data-entrydel="${entry.id}">${t('delete')}</button>
+        </div>
+      `;
+      wrap.appendChild(row);
+    });
+    wrap.querySelectorAll('[data-entrydel]').forEach(btn=>{
+      btn.onclick = ()=>{
+        const eid = btn.getAttribute('data-entrydel');
+        if(!confirm(t('confirmDeleteExpense'))) return;
+        if(id==='brain'){
+          state.brainDump = state.brainDump.filter(e=>e.id!==eid);
+        } else {
+          const c = state.categories.find(x=>x.id===id);
+          if(c) c.expenses = (c.expenses||[]).filter(e=>e.id!==eid);
+        }
+        saveState(); renderEntryDetailList(id); renderAll();
+        showToast(t('toastExpenseDeleted'));
+      };
+    });
+    wrap.querySelectorAll('[data-move]').forEach(sel=>{
+      sel.onchange = ()=>{
+        const eid = sel.getAttribute('data-move');
+        const targetId = sel.value;
+        if(!targetId) return;
+        const entry = state.brainDump.find(e=>e.id===eid);
+        const target = state.categories.find(c=>c.id===targetId);
+        if(entry && target){
+          state.brainDump = state.brainDump.filter(e=>e.id!==eid);
+          if(!Array.isArray(target.expenses)) target.expenses = [];
+          target.expenses.push(entry);
+          saveState(); renderEntryDetailList(id); renderAll();
+          showToast(t('toastMovedTo', target.name));
+        }
+      };
+    });
+  }
+  let currentEntryModalId = null;
+  function openEntryDetailModal(id){
+    currentEntryModalId = id;
+    const owner = entryOwner(id);
+    document.getElementById('entryDetailTitle').textContent = owner ? owner.name : t('details');
+    renderEntryDetailList(id);
+    document.getElementById('entryAddAmt').value = '';
+    document.getElementById('entryAddNote').value = '';
+    document.getElementById('entryDetailModalBackdrop').classList.add('open');
+  }
+  document.getElementById('entryDetailClose').onclick = ()=> document.getElementById('entryDetailModalBackdrop').classList.remove('open');
+  document.getElementById('entryDetailModalBackdrop').addEventListener('click', e=>{ if(e.target.id==='entryDetailModalBackdrop') e.currentTarget.classList.remove('open'); });
+  document.getElementById('entryAddBtn').onclick = ()=>{
+    const amtInput = document.getElementById('entryAddAmt');
+    const noteInput = document.getElementById('entryAddNote');
+    const amt = parseFloat(amtInput.value);
+    if(!amt || amt<=0){ amtInput.focus(); return; }
+    const entry = {id:uid(), amount:amt, note:noteInput.value.trim(), date:todayISO()};
+    if(currentEntryModalId==='brain'){
+      state.brainDump.push(entry);
+    } else {
+      const c = state.categories.find(x=>x.id===currentEntryModalId);
+      if(c){
+        if(!Array.isArray(c.expenses)) c.expenses = [];
+        c.expenses.push(entry);
+      }
+    }
+    saveState(); renderEntryDetailList(currentEntryModalId); renderAll();
+    amtInput.value=''; noteInput.value='';
+    showToast(t('toastLogged'));
+    amtInput.focus();
+  };
+  document.getElementById('entryAddAmt').addEventListener('keydown', e=>{
+    if(e.key==='Enter') document.getElementById('entryAddBtn').click();
+  });
+
+  function openCatModal(){
+    cancelEditCategory();
+    renderCatManageList(); renderNewCatColorRow();
+    document.getElementById('catModalBackdrop').classList.add('open');
+  }
+  document.getElementById('newCatName').addEventListener('input', e=>{
+    if(!editingCatId){
+      document.getElementById('newCatEmojiPreview').textContent = e.target.value.trim() ? guessEmoji(e.target.value, state.categories.length) : '';
+    }
+  });
+  document.getElementById('manageCatsBtn').onclick = openCatModal;
+  document.getElementById('catModalClose').onclick = ()=> document.getElementById('catModalBackdrop').classList.remove('open');
+  document.getElementById('catModalBackdrop').addEventListener('click', e=>{ if(e.target.id==='catModalBackdrop') e.currentTarget.classList.remove('open'); });
+  document.getElementById('cancelEditCatBtn').onclick = cancelEditCategory;
+  document.getElementById('addCatBtn').onclick = ()=>{
+    const name = document.getElementById('newCatName').value.trim();
+    const budget = parseFloat(document.getElementById('newCatBudget').value)||0;
+    if(!name){ document.getElementById('newCatName').focus(); return; }
+    if(editingCatId){
+      const c = state.categories.find(x=>x.id===editingCatId);
+      if(c){
+        const nameChanged = c.name.trim().toLowerCase() !== name.toLowerCase();
+        c.name = name;
+        c.budget = budget;
+        c.color = newCatColor;
+        if(nameChanged){ c.emoji = guessEmojiKeywordOnly(name) || c.emoji; }
+        saveState(); renderAll();
+        showToast(t('toastCategoryUpdated'));
+      }
+      cancelEditCategory();
+      renderCatManageList();
+    } else {
+      const emoji = guessEmoji(name, state.categories.length);
+      state.categories.push({id:uid(), name, emoji, color:newCatColor, budget, expenses:[]});
+      saveState(); renderCatManageList(); renderAll();
+      document.getElementById('newCatName').value=''; document.getElementById('newCatBudget').value='';
+      document.getElementById('newCatEmojiPreview').textContent='';
+      showToast(t('toastCategoryAdded'));
+    }
+  };
+
+  /* ---------- bills modal ---------- */
+  initDatePicker(document.getElementById('billDue'), '');
+  document.getElementById('openAddBill').onclick = ()=> document.getElementById('billModalBackdrop').classList.add('open');
+  document.getElementById('billCancel').onclick = ()=> document.getElementById('billModalBackdrop').classList.remove('open');
+  document.getElementById('billModalBackdrop').addEventListener('click', e=>{ if(e.target.id==='billModalBackdrop') e.currentTarget.classList.remove('open'); });
+  document.getElementById('billSave').onclick = ()=>{
+    const name = document.getElementById('billName').value.trim();
+    const amt = parseFloat(document.getElementById('billAmt').value)||0;
+    const due = document.getElementById('billDue').dataset.iso || state.nextPayday;
+    if(!name){ document.getElementById('billName').focus(); return; }
+    state.bills.push({id:uid(), name, amount:amt, due, paid:false});
+    saveState(); renderAll();
+    document.getElementById('billName').value=''; document.getElementById('billAmt').value=''; setDatePickerValue(document.getElementById('billDue'), '');
+    document.getElementById('billModalBackdrop').classList.remove('open');
+    showToast(t('toastBillAdded'));
+  };
+
+  /* ---------- income modal ---------- */
+  function renderIncomeList(){
+    const wrap = document.getElementById('incomeList');
+    wrap.innerHTML = '';
+    if(state.income.length===0){ wrap.innerHTML = `<div class="empty-note">${t('noIncomeYet')}</div>`; return; }
+    state.income.slice().sort((a,b)=> (b.date||'').localeCompare(a.date||'')).forEach(i=>{
+      const row = document.createElement('div');
+      row.className = 'list-row';
+      row.innerHTML = `<span>${i.name} · <span class="mono">${fmt(i.amount)}</span><br><span style="font-size:11.5px; color:var(--ink-soft); display:inline-flex; align-items:center; gap:5px;">${t('addedOn','')} <input type="text" readonly class="dp-trigger-inline" data-incdate="${i.id}" style="font-size:11.5px; padding:2px 4px; height:auto; width:auto; border-radius:6px; border:1px solid var(--line); background:var(--card); color:var(--ink); font-family:'Inter',sans-serif;"></span></span><button class="mini-btn" data-incdel="${i.id}">${t('delete')}</button>`;
+      wrap.appendChild(row);
+    });
+    wrap.querySelectorAll('[data-incdel]').forEach(btn=>{
+      btn.onclick = ()=>{
+        const id = btn.getAttribute('data-incdel');
+        const inc = state.income.find(x=>x.id===id);
+        if(!confirm(t('confirmDeleteIncome', inc?inc.name:t('thisIncome')))) return;
+        state.income = state.income.filter(x=>x.id!==id);
+        saveState(); renderIncomeList(); renderAll();
+        showToast(t('toastIncomeRemoved'));
+      };
+    });
+    wrap.querySelectorAll('[data-incdate]').forEach(inp=>{
+      const id = inp.getAttribute('data-incdate');
+      const inc = state.income.find(x=>x.id===id);
+      initDatePicker(inp, (inc && inc.date) || todayISO(), (iso)=>{
+        if(!inc) return;
+        inc.date = iso || todayISO();
+        saveState(); renderIncomeList(); renderAll();
+        showToast(t('toastIncomeDateUpdated'));
+      });
+    });
+  }
+  const newIncomeDateInput = document.getElementById('newIncomeDate');
+  initDatePicker(newIncomeDateInput, todayISO());
+  document.getElementById('manageIncomeBtn').onclick = ()=>{ renderIncomeList(); setDatePickerValue(newIncomeDateInput, todayISO()); document.getElementById('incomeModalBackdrop').classList.add('open'); };
+  document.getElementById('incomeModalClose').onclick = ()=> document.getElementById('incomeModalBackdrop').classList.remove('open');
+  document.getElementById('incomeModalBackdrop').addEventListener('click', e=>{ if(e.target.id==='incomeModalBackdrop') e.currentTarget.classList.remove('open'); });
+  document.getElementById('addIncomeBtn').onclick = ()=>{
+    const name = document.getElementById('newIncomeName').value.trim();
+    const amt = parseFloat(document.getElementById('newIncomeAmt').value)||0;
+    const dateVal = newIncomeDateInput.dataset.iso || todayISO();
+    if(!name){ document.getElementById('newIncomeName').focus(); return; }
+    state.income.push({id:uid(), name, amount:amt, date:dateVal});
+    saveState(); renderIncomeList(); renderAll();
+    document.getElementById('newIncomeName').value=''; document.getElementById('newIncomeAmt').value='';
+    setDatePickerValue(newIncomeDateInput, todayISO());
+    showToast(t('toastIncomeAdded'));
+  };
+
+  /* ---------- settings modal ---------- */
+  function currencyLabel(c){ return `${c.code} — ${c.symbol} — ${c.name}`; }
+  function renderCurrencyOptions(){
+    const list = document.getElementById('currencyList');
+    list.innerHTML = '';
+    CURRENCIES.forEach(c=>{
+      const opt = document.createElement('option');
+      opt.value = currencyLabel(c);
+      list.appendChild(opt);
+    });
+  }
+  function findCurrencyByLabel(text){
+    return CURRENCIES.find(c => currencyLabel(c) === text) ||
+           CURRENCIES.find(c => c.code.toLowerCase() === text.trim().toLowerCase());
+  }
+  function updateCurrencyPreview(){
+    const found = CURRENCIES.find(c => c.symbol === state.currency) ;
+    document.getElementById('currencyPreview').textContent =
+      found ? t('usingCurrency', found.code, found.symbol, found.name) : t('usingSymbol', state.currency);
+  }
+  function renderCycleChips(){
+    const row = document.getElementById('cycleChips');
+    row.innerHTML = '';
+    CYCLES.forEach(c=>{
+      const chip = document.createElement('button');
+      chip.type='button'; chip.className='chip'+(state.payCycle===c.key?' selected':'');
+      chip.textContent = c.label[currentLang] || c.label.en;
+      chip.onclick = ()=>{ state.payCycle = c.key; renderCycleChips(); };
+      row.appendChild(chip);
+    });
+  }
+  const nextPaydayInputEl = document.getElementById('nextPaydayInput');
+  initDatePicker(nextPaydayInputEl, '');
+  document.getElementById('settingsBtn').onclick = ()=>{
+    renderCurrencyOptions(); renderCycleChips(); updateCurrencyPreview();
+    const currentMatch = CURRENCIES.find(c => c.symbol === state.currency);
+    document.getElementById('currencySearch').value = currentMatch ? currencyLabel(currentMatch) : state.currency;
+    setDatePickerValue(nextPaydayInputEl, state.nextPayday);
+    document.getElementById('settingsModalBackdrop').classList.add('open');
+  };
+  document.getElementById('currencySearch').addEventListener('input', e=>{
+    const val = e.target.value.trim();
+    if(!val) return;
+    const found = findCurrencyByLabel(val);
+    if(found){ state.currency = found.symbol; updateCurrencyPreview(); }
+    else { state.currency = val; updateCurrencyPreview(); } // allow free-typed symbol/code as fallback
+  });
+  document.getElementById('settingsModalBackdrop').addEventListener('click', e=>{ if(e.target.id==='settingsModalBackdrop') e.currentTarget.classList.remove('open'); });
+  document.getElementById('settingsClose').onclick = ()=>{
+    const pd = nextPaydayInputEl.dataset.iso;
+    if(pd) state.nextPayday = pd;
+    saveState(); renderAll();
+    document.getElementById('settingsModalBackdrop').classList.remove('open');
+    showToast(t('toastSettingsSaved'));
+  };
+
+  /* ---------- backup modal ---------- */
+  document.getElementById('menuBtn').onclick = ()=>{
+    document.getElementById('backupOut').value = JSON.stringify(state, null, 2);
+    document.getElementById('backupIn').value = '';
+    document.getElementById('backupModalBackdrop').classList.add('open');
+  };
+  document.getElementById('backupClose').onclick = ()=> document.getElementById('backupModalBackdrop').classList.remove('open');
+  document.getElementById('backupModalBackdrop').addEventListener('click', e=>{ if(e.target.id==='backupModalBackdrop') e.currentTarget.classList.remove('open'); });
+  document.getElementById('copyBackupBtn').onclick = async ()=>{
+    try{
+      await navigator.clipboard.writeText(document.getElementById('backupOut').value);
+      showToast(t('toastCopied'));
+    }catch(e){
+      document.getElementById('backupOut').select();
+      showToast(t('toastSelectManually'));
+    }
+  };
+  document.getElementById('restoreBtn').onclick = async ()=>{
+    const raw = document.getElementById('backupIn').value.trim();
+    if(!raw) return;
+    try{
+      const parsed = JSON.parse(raw);
+      state = Object.assign(defaultState(), parsed);
+      await saveState();
+      renderAll();
+      document.getElementById('backupModalBackdrop').classList.remove('open');
+      showToast(t('toastRestored'));
+    }catch(e){
+      showToast(t('toastBackupUnreadable'));
+    }
+  };
+  // Real file on disk = survives a wiped browser cache, a browser update, or
+  // switching to a different browser entirely — nothing stored only inside a
+  // browser can promise that, so this is the one truly durable long-term copy.
+  document.getElementById('downloadBackupBtn').onclick = ()=>{
+    try{
+      const blob = new Blob([document.getElementById('backupOut').value], {type:'application/json'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = `budget-backup-${todayISO()}.json`;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(()=> URL.revokeObjectURL(url), 1000);
+      showToast(t('toastFileSaved'));
+    }catch(e){ showToast(t('toastSaveFailed')); }
+  };
+  document.getElementById('loadBackupFileBtn').onclick = ()=> document.getElementById('loadBackupFileInput').click();
+  document.getElementById('loadBackupFileInput').onchange = async (e)=>{
+    const file = e.target.files && e.target.files[0];
+    if(!file) return;
+    try{
+      const text = await file.text();
+      const parsed = JSON.parse(text);
+      state = Object.assign(defaultState(), parsed);
+      await saveState();
+      renderAll();
+      document.getElementById('backupModalBackdrop').classList.remove('open');
+      showToast(t('toastRestored'));
+    }catch(err){
+      showToast(t('toastBackupUnreadable'));
+    }
+    e.target.value = '';
+  };
+
+  /* ---------- reset ---------- */
+  document.getElementById('resetBtn').onclick = async ()=>{
+    if(!confirm(t('confirmClearAll'))) return;
+    state = defaultState();
+    await saveState();
+    renderAll();
+    showToast(t('toastCleared'));
+  };
+
+  /* ---------- init ---------- */
+  initLang();
+  initTheme();
+  document.getElementById('langSelect').onchange = (e)=>{
+    setLang(e.target.value);
+    applyTheme(document.body.classList.contains('dark-mode') ? 'dark' : 'light');
+  };
+  state = await loadState();
+  rolloverIfNeeded();
+  await saveState();
+  renderAll();
+  if(looksLikeTempExtraction()){
+    document.getElementById('tempWarningBanner').style.display = 'block';
+  }
+})();
+</script>
+
+</body>
+</html>
